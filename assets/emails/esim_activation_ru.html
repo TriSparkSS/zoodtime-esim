@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ваша eSIM готова</title>
+</head>
+<body style="margin:0; padding:0; background-color:#eef2f7; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef2f7; padding:32px 0;">
+<tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color:#ffffff; border-radius:24px; overflow:hidden; max-width:600px; width:100%; box-shadow:0 16px 48px rgba(11,30,61,0.14);">
+
+  <tr>
+    <td style="background:linear-gradient(135deg,#0B1E3D 0%,#132C57 55%,#0B1E3D 100%); padding:36px 32px 40px 32px; text-align:center;">
+      <img src="{{LOGO_URL}}" width="88" height="88" alt="eSIMo" style="display:block; margin:0 auto 20px auto;">
+      <h1 style="margin:0; font-size:25px; color:#ffffff; font-weight:800; letter-spacing:-0.3px;">Ваша eSIM активирована</h1>
+      <p style="margin:10px 0 0 0; font-size:15px; color:#C9D6E8; line-height:1.5;">
+        {{USER_NAME}}, всё готово для поездки в <strong style="color:#ffffff;">{{COUNTRY}}</strong>
+      </p>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:28px 32px 0 32px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F5F8FC; border-radius:16px; border:1px solid #E7EEF7;">
+        <tr><td style="padding:22px 26px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td style="padding:7px 0; font-size:13px; color:#8A97A8;">Страна</td>
+              <td style="padding:7px 0; font-size:13.5px; color:#0B1E3D; font-weight:700; text-align:right;">{{COUNTRY}}</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 0; font-size:13px; color:#8A97A8; border-top:1px solid #E7EEF7;">Объём данных</td>
+              <td style="padding:7px 0; font-size:13.5px; color:#0B1E3D; font-weight:700; text-align:right; border-top:1px solid #E7EEF7;">{{DATA_AMOUNT}}</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 0; font-size:13px; color:#8A97A8; border-top:1px solid #E7EEF7;">Срок действия</td>
+              <td style="padding:7px 0; font-size:13.5px; color:#0B1E3D; font-weight:700; text-align:right; border-top:1px solid #E7EEF7;">{{VALIDITY_DAYS}} дней</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 0; font-size:13px; color:#8A97A8; border-top:1px solid #E7EEF7;">Номер заказа</td>
+              <td style="padding:7px 0; font-size:13.5px; color:#0B1E3D; font-weight:700; text-align:right; border-top:1px solid #E7EEF7;">{{ORDER_ID}}</td>
+            </tr>
+          </table>
+        </td></tr>
+      </table>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:32px 32px 8px 32px; text-align:center;">
+      <p style="margin:0 0 18px 0; font-size:16px; color:#0B1E3D; font-weight:800;">Отсканируйте QR-код камерой телефона</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto; background:linear-gradient(135deg,#064ADD,#04BFF4); border-radius:22px; padding:3px;">
+        <tr><td style="background-color:#ffffff; border-radius:20px; padding:20px;">
+          <img src="{{QR_CODE_URL}}" alt="QR-код для активации eSIM" width="200" height="200" style="display:block; border-radius:8px;">
+        </td></tr>
+      </table>
+      <p style="margin:18px 0 0 0; font-size:12px; color:#8A97A8;">Не получилось отсканировать? Используйте код активации вручную:</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px auto 0 auto; background-color:#0B1E3D; border-radius:10px;">
+        <tr><td style="padding:12px 22px;">
+          <span style="color:#ffffff; font-size:13.5px; font-family:'SF Mono', Consolas, monospace; letter-spacing:0.5px;">{{ACTIVATION_CODE}}</span>
+        </td></tr>
+      </table>
+    </td>
+  </tr>
+
+  <tr><td style="padding:36px 32px 0 32px;"><div style="height:1px; background-color:#EEF2F7;"></div></td></tr>
+
+  <tr>
+    <td style="padding:30px 32px 0 32px;">
+      <table role="presentation" cellpadding="0" cellspacing="0">
+        <tr><td style="background-color:#0B1E3D; color:#ffffff; font-size:11.5px; font-weight:800; padding:6px 14px; border-radius:20px; letter-spacing:0.3px;">iPhone · iOS</td></tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:18px 32px 0 32px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td width="33%" style="text-align:center; vertical-align:top; padding:0 8px;">
+            <p style="margin:0; font-size:12px; color:#0B1E3D; line-height:1.55;"><strong>1.</strong> Настройки → Сотовая связь → Добавить eSIM</p>
+          </td>
+          <td width="33%" style="text-align:center; vertical-align:top; padding:0 8px;">
+            <p style="margin:0; font-size:12px; color:#0B1E3D; line-height:1.55;"><strong>2.</strong> «Использовать QR-код» → наведите камеру</p>
+          </td>
+          <td width="33%" style="text-align:center; vertical-align:top; padding:0 8px;">
+            <p style="margin:0; font-size:12px; color:#0B1E3D; line-height:1.55;"><strong>3.</strong> Подтвердите план — готово!</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:30px 32px 0 32px;">
+      <table role="presentation" cellpadding="0" cellspacing="0">
+        <tr><td style="background-color:#0B1E3D; color:#ffffff; font-size:11.5px; font-weight:800; padding:6px 14px; border-radius:20px; letter-spacing:0.3px;">Android</td></tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:18px 32px 0 32px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <td width="33%" style="text-align:center; vertical-align:top; padding:0 8px;">
+            <p style="margin:0; font-size:12px; color:#0B1E3D; line-height:1.55;"><strong>1.</strong> Настройки → Сеть и интернет → SIM-карты</p>
+          </td>
+          <td width="33%" style="text-align:center; vertical-align:top; padding:0 8px;">
+            <p style="margin:0; font-size:12px; color:#0B1E3D; line-height:1.55;"><strong>2.</strong> «Добавить SIM» → «Использовать QR-код»</p>
+          </td>
+          <td width="33%" style="text-align:center; vertical-align:top; padding:0 8px;">
+            <p style="margin:0; font-size:12px; color:#0B1E3D; line-height:1.55;"><strong>3.</strong> Отсканируйте код — готово!</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:28px 32px 0 32px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FEF3E2; border-radius:14px;">
+        <tr>
+          <td style="padding:15px 20px; font-size:12.5px; color:#92570A; line-height:1.6;">
+            ⚠️ <strong>Важно:</strong> отсканируйте QR-код только один раз, на одном устройстве. Повторная активация на другом телефоне невозможна.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:32px 32px 8px 32px; text-align:center;">
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;">
+        <tr>
+          <td style="background:linear-gradient(135deg,#064ADD,#04BFF4); border-radius:14px;">
+            <a href="{{APP_DEEPLINK_URL}}" style="display:inline-block; color:#ffffff; text-decoration:none; font-size:15px; font-weight:800; padding:16px 40px;">Открыть в приложении</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:26px 32px 30px 32px; border-top:1px solid #EEF2F7; text-align:center;">
+      <p style="font-size:12.5px; color:#8A97A8; margin:0;">
+        Нужна помощь? Напишите нам: <a href="mailto:{{SUPPORT_EMAIL}}" style="color:#064ADD; text-decoration:none; font-weight:600;">{{SUPPORT_EMAIL}}</a>
+      </p>
+    </td>
+  </tr>
+</table>
+<p style="font-size:11px; color:#A6B0B9; margin-top:18px; max-width:600px; text-align:center; padding:0 16px;">
+  Это письмо отправлено автоматически после покупки в приложении {{APP_NAME}}.
+</p>
+</td></tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "609599612957",
+    "project_id": "zood-esim",
+    "storage_bucket": "zood-esim.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:609599612957:android:9d2b1e6b201c30ae1fbef4",
+        "android_client_info": {
+          "package_name": "com.zoodesimnew"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADCQY2ToJXWgilepBi5aGh9lAWwDKxobM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

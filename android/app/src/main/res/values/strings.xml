@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">eSIMo</string>
+    <string name="facebook_app_id">1264253099175553</string>
+    <string name="fb_login_protocol_scheme">fb1264253099175553</string>
+    <string name="facebook_client_token">2de6159763b3a83eaf328bf5c86e31f5</string>
+</resources>

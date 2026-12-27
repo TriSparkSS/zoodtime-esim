@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 160" fill="none">
+  <!-- Distant mist -->
+  <g fill="#B9E6FA" opacity="0.88">
+    <ellipse cx="16" cy="78" rx="42" ry="16"/>
+    <ellipse cx="70" cy="66" rx="36" ry="18"/>
+    <ellipse cx="140" cy="82" rx="30" ry="14"/>
+    <ellipse cx="203" cy="60" rx="48" ry="20"/>
+    <ellipse cx="273" cy="76" rx="34" ry="15"/>
+    <ellipse cx="335" cy="64" rx="40" ry="18"/>
+    <ellipse cx="382" cy="84" rx="28" ry="13"/>
+  </g>
+
+  <!-- Soft inner volume -->
+  <g fill="#D5F0FB">
+    <ellipse cx="39" cy="98" rx="40" ry="20"/>
+    <ellipse cx="109" cy="88" rx="46" ry="24"/>
+    <ellipse cx="195" cy="94" rx="52" ry="22"/>
+    <ellipse cx="281" cy="86" rx="44" ry="22"/>
+    <ellipse cx="359" cy="96" rx="38" ry="18"/>
+  </g>
+
+  <!-- Front cumulus -->
+  <g fill="#FFFFFF">
+    <ellipse cx="-8" cy="114" rx="40" ry="22"/>
+    <ellipse cx="31" cy="96" rx="38" ry="26"/>
+    <ellipse cx="70" cy="82" rx="44" ry="30"/>
+    <ellipse cx="117" cy="98" rx="36" ry="22"/>
+    <ellipse cx="62" cy="118" rx="72" ry="22"/>
+
+    <ellipse cx="148" cy="108" rx="32" ry="18"/>
+    <ellipse cx="187" cy="78" rx="48" ry="32"/>
+    <ellipse cx="226" cy="92" rx="40" ry="24"/>
+    <ellipse cx="265" cy="100" rx="34" ry="20"/>
+    <ellipse cx="203" cy="116" rx="86" ry="24"/>
+
+    <ellipse cx="296" cy="110" rx="30" ry="18"/>
+    <ellipse cx="328" cy="84" rx="42" ry="28"/>
+    <ellipse cx="367" cy="96" rx="38" ry="22"/>
+    <ellipse cx="398" cy="112" rx="34" ry="18"/>
+    <ellipse cx="343" cy="118" rx="70" ry="20"/>
+  </g>
+
+  <rect x="-20" y="124" width="430" height="40" fill="#FFFFFF"/>
+</svg>
