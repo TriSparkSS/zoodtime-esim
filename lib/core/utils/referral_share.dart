@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 
@@ -8,10 +9,7 @@ import '../../l10n/app_localizations.dart';
 Future<void> shareReferralCode(BuildContext context, String code) async {
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
-  final trimmed = code.trim();
-  final message = trimmed.isEmpty
-      ? l10n.referralExplain
-      : '${l10n.referralExplain}\n\n${l10n.yourReferralCode}: $trimmed';
+  final message = _referralMessage(l10n, code);
 
   final origin = _shareOrigin(context);
   await Share.share(
@@ -19,6 +17,30 @@ Future<void> shareReferralCode(BuildContext context, String code) async {
     subject: l10n.shareAndEarn,
     sharePositionOrigin: origin,
   );
+}
+
+String _referralMessage(AppLocalizations l10n, String code) {
+  final trimmed = code.trim();
+  return trimmed.isEmpty
+      ? l10n.referralExplain
+      : '${l10n.referralExplain}\n\n${l10n.yourReferralCode}: $trimmed';
+}
+
+/// Opens a new text message with the referral code filled in. The user picks
+/// the contact there, so the app needs no access to their contacts.
+Future<void> inviteFromContacts(BuildContext context, String code) async {
+  final body = Uri.encodeComponent(
+    _referralMessage(AppLocalizations.of(context), code),
+  );
+  // iOS expects "&body=" when there is no recipient.
+  final separator = Theme.of(context).platform == TargetPlatform.iOS ? '&' : '?';
+  var opened = false;
+  try {
+    opened = await launchUrl(Uri.parse('sms:${separator}body=$body'));
+  } catch (_) {
+    // No messaging app, for example on a tablet or simulator.
+  }
+  if (!opened && context.mounted) await shareReferralCode(context, code);
 }
 
 Rect _shareOrigin(BuildContext context) {

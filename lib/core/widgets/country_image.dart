@@ -57,6 +57,8 @@ class CountryFlagImage extends StatelessWidget {
   final double size;
   final BorderRadius? borderRadius;
 
+  static const _flagZoom = 1.6;
+
   static String flagUrl(String id) {
     const special = {
       'eu': 'EU',
@@ -78,7 +80,6 @@ class CountryFlagImage extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         borderRadius: radius,
-        color: isDark ? AppColors.darkBg : AppColors.lightBg,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -91,12 +92,19 @@ class CountryFlagImage extends StatelessWidget {
       child: Image.network(
         flagUrl(countryId),
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Center(
-          child: Text(
-            countryId.toUpperCase(),
-            style: TextStyle(
-              fontSize: size * 0.28,
-              fontWeight: FontWeight.w800,
+        // The source is a square with empty space above and below the flag.
+        // Zoom in so the flag itself fills the shape.
+        frameBuilder: (_, child, _, _) =>
+            Transform.scale(scale: _flagZoom, child: child),
+        errorBuilder: (_, _, _) => ColoredBox(
+          color: isDark ? AppColors.darkBg : AppColors.lightBg,
+          child: Center(
+            child: Text(
+              countryId.toUpperCase(),
+              style: TextStyle(
+                fontSize: size * 0.28,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),

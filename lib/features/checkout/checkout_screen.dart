@@ -6,6 +6,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/country_image.dart';
+import '../../core/widgets/esim_support_notice.dart';
 import '../../core/widgets/glass.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
@@ -278,6 +279,9 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               children: [
+                const EsimSupportNotice(
+                  padding: EdgeInsets.only(bottom: 12),
+                ),
                 _SheetCard(
                   isDark: isDark,
                   child: Row(

@@ -359,11 +359,212 @@ class AppLocalizations {
   String get passwordChanged =>
       _t(const {'en': 'Password updated', 'ru': 'Пароль обновлён'});
 
-  String get walletReferralOnly => _t(const {
-    'en':
-        'Wallet balance comes from referrals only. You cannot add or withdraw money.',
-    'ru':
-        'Баланс кошелька пополняется только с рефералов. Пополнить или вывести нельзя.',
+  String get balance => _t(const {
+    'en': 'Balance',
+    'ru': 'Баланс',
+  });
+
+  String get addMoney => _t(const {
+    'en': 'Add money',
+    'ru': 'Пополнить баланс',
+  });
+
+  String get useBalance => _t(const {
+    'en': 'Use balance',
+    'ru': 'Использовать баланс',
+  });
+
+  String get forPurchases => _t(const {
+    'en': 'For purchases',
+    'ru': 'Для покупок',
+  });
+
+  String get goToStore => _t(const {
+    'en': 'Go to store',
+    'ru': 'В магазин',
+  });
+
+  String get getBalance => _t(const {
+    'en': 'Get balance',
+    'ru': 'Получить баланс',
+  });
+
+  String get inviteFriends => _t(const {
+    'en': 'Invite friends',
+    'ru': 'Пригласить друзей',
+  });
+
+  String get inviteNow => _t(const {
+    'en': 'Invite now',
+    'ru': 'Пригласить',
+  });
+
+  String get transactionHistory => _t(const {
+    'en': 'Transaction history',
+    'ru': 'История операций',
+  });
+
+  String get noTransactions => _t(const {
+    'en': 'No transactions yet',
+    'ru': 'Операций пока нет',
+  });
+
+  String get amount => _t(const {
+    'en': 'Amount',
+    'ru': 'Сумма',
+  });
+
+  String get testPaymentNote => _t(const {
+    'en': 'Test mode: no real payment is taken.',
+    'ru': 'Тестовый режим: реальная оплата не списывается.',
+  });
+
+  String get paymentFailed => _t(const {
+    'en': 'Payment failed. Please try again.',
+    'ru': 'Оплата не прошла. Попробуйте ещё раз.',
+  });
+
+  String get topUpNotCredited => _t(const {
+    'en': 'Your payment went through, but the balance was not updated. Please contact support and do not pay again.',
+    'ru': 'Оплата прошла, но баланс не обновился. Обратитесь в поддержку и не платите повторно.',
+  });
+
+  String get deviceSupportsEsim => _t(const {
+    'en': 'Your device supports eSIM',
+    'ru': 'Ваше устройство поддерживает eSIM',
+  });
+
+  String get deviceMayNotSupportEsim => _t(const {
+    'en': 'Your device may not support eSIM. Please check before buying',
+    'ru': 'Ваше устройство может не поддерживать eSIM. Проверьте перед покупкой',
+  });
+
+  String get deviceMayNotSupportEsimShort => _t(const {
+    'en': 'Your device may not support eSIM',
+    'ru': 'Ваше устройство может не поддерживать eSIM',
+  });
+
+  String get checkEsimSupport => _t(const {
+    'en': 'Check eSIM support',
+    'ru': 'Проверить поддержку eSIM',
+  });
+
+  String get listOfEsimPhones => _t(const {
+    'en': 'List of eSIM phones',
+    'ru': 'Список телефонов с eSIM',
+  });
+
+  String get supportedDevices => _t(const {
+    'en': 'Supported devices',
+    'ru': 'Устройства с eSIM',
+  });
+
+  String get howToCheckEsim => _t(const {
+    'en': 'How to check your phone',
+    'ru': 'Как проверить телефон',
+  });
+
+  String get checkEsimDial => _t(const {
+    'en': 'Dial *#06#. If you see an EID number, your phone has eSIM.',
+    'ru': 'Наберите *#06#. Если отображается номер EID, в телефоне есть eSIM.',
+  });
+
+  String get checkEsimIphone => _t(const {
+    'en': 'iPhone: open Settings → Cellular and look for “Add eSIM”.',
+    'ru': 'iPhone: откройте «Настройки» → «Сотовая связь» и найдите «Добавить eSIM».',
+  });
+
+  String get checkEsimAndroid => _t(const {
+    'en': 'Android: open Settings → Network & internet → SIMs and look for “Add eSIM”. Menu names vary by brand.',
+    'ru': 'Android: откройте «Настройки» → «Сеть и интернет» → «SIM-карты» и найдите «Добавить eSIM». Названия меню зависят от марки.',
+  });
+
+  String get beforeYouBuy => _t(const {
+    'en': 'Before you buy',
+    'ru': 'Перед покупкой',
+  });
+
+  String get esimLimitHardware => _t(const {
+    'en': 'The check shows that your phone has eSIM hardware. It does not guarantee that a specific eSIM can be installed.',
+    'ru': 'Проверка показывает, что в телефоне есть модуль eSIM. Она не гарантирует установку конкретного профиля.',
+  });
+
+  String get esimLimitCarrierLock => _t(const {
+    'en': 'Your phone must be unlocked. We cannot detect a carrier lock, so ask your carrier if you are not sure.',
+    'ru': 'Телефон не должен быть привязан к оператору. Мы не можем определить блокировку, поэтому при сомнениях уточните у своего оператора.',
+  });
+
+  String get esimLimitChina => _t(const {
+    'en': 'iPhones are checked by model. Many iPhones from mainland China have two physical SIM slots and no eSIM, so the result may be wrong.',
+    'ru': 'iPhone проверяется по модели. Многие iPhone из материкового Китая имеют два слота для физических SIM и не имеют eSIM, поэтому результат может быть неверным.',
+  });
+
+  String get esimLimitRegion => _t(const {
+    'en': 'This list shows common models. Some versions sold in certain countries do not have eSIM.',
+    'ru': 'В списке указаны распространённые модели. В некоторых странах продаются версии без eSIM.',
+  });
+
+  String moneyAdded(String amount) => _t({
+    'en': '$amount added to your balance',
+    'ru': 'Баланс пополнен на $amount',
+  });
+
+  String amountRange(String min, String max) =>
+      _t({'en': 'From $min to $max', 'ru': 'От $min до $max'});
+
+  String get accountSettings => _t(const {
+    'en': 'Account settings',
+    'ru': 'Настройки аккаунта',
+  });
+
+  String get addEmail => _t(const {
+    'en': 'Add email',
+    'ru': 'Добавить email',
+  });
+
+  String get videoGuides => _t(const {
+    'en': 'Video guides',
+    'ru': 'Видеоинструкции',
+  });
+
+  String get helpAndContact => _t(const {
+    'en': 'Help & contact us',
+    'ru': 'Помощь и контакты',
+  });
+
+  String get termsAndConditions => _t(const {
+    'en': 'Terms & Conditions',
+    'ru': 'Условия использования',
+  });
+
+  String get previousPage => _t(const {
+    'en': 'Prev',
+    'ru': 'Назад',
+  });
+
+  String get referAFriend => _t(const {
+    'en': 'Refer a friend',
+    'ru': 'Пригласить друга',
+  });
+
+  String get referBannerTitle => _t(const {
+    'en': 'Refer a friend, earn rewards 🎉',
+    'ru': 'Пригласите друга и получите бонус 🎉',
+  });
+
+  String get shareYourCode => _t(const {
+    'en': 'Share your referral code',
+    'ru': 'Поделитесь реферальным кодом',
+  });
+
+  String get shareReferralCodeAction => _t(const {
+    'en': 'Share referral code',
+    'ru': 'Поделиться кодом',
+  });
+
+  String get inviteFromContacts => _t(const {
+    'en': 'Invite from contacts',
+    'ru': 'Пригласить из контактов',
   });
 
   String get secureCheckout =>

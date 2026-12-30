@@ -154,6 +154,37 @@ class HomeSkyBackground extends StatelessWidget {
   }
 }
 
+/// Plain pale-blue backdrop, for screens where text must stay easy to read.
+class SoftSkyBackground extends StatelessWidget {
+  const SoftSkyBackground({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkBg : null,
+        gradient: isDark
+            ? null
+            : const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFFC4EAFF),
+                  Color(0xFFF7FCFF),
+                  Color(0xFFD5EFFE),
+                  Color(0xFFFFFFFF),
+                ],
+                stops: [0, 0.36, 0.78, 1],
+              ),
+      ),
+      child: child,
+    );
+  }
+}
+
 /// Full-screen glass scaffold.
 class GlassScaffold extends StatelessWidget {
   const GlassScaffold({

@@ -36,7 +36,22 @@ List<DataPlan> filterPlansForBrowse({
   required PlanScope scope,
   String? regionId,
 }) {
-  if (scope == PlanScope.local) return plans;
+  if (scope == PlanScope.local) {
+    // The API also returns multi-country packages that include this country.
+    // Mixing them in puts unrelated prices behind the same data/days options.
+    final local = [
+      for (final plan in plans)
+        if (classifyPlanScope(
+              plan.name,
+              plan.locationCodes,
+              fallback: plan.scope,
+            ) ==
+            PlanScope.local)
+          plan,
+    ];
+    // Some countries are only covered by multi-country packages.
+    return local.isEmpty ? plans : _withoutPoorValue(local);
+  }
 
   final region = regionId == null
       ? null
@@ -45,6 +60,24 @@ List<DataPlan> filterPlansForBrowse({
   return [
     for (final plan in plans)
       if (_matchesBrowseScope(plan, scope, region)) plan,
+  ];
+}
+
+/// Drops plans that are beaten by a longer plan with the same data at the same
+/// or a lower price, e.g. 3 GB / 1 day at $4.73 next to 3 GB / 15 days at
+/// $4.01. Only valid for plans with the same coverage.
+List<DataPlan> _withoutPoorValue(List<DataPlan> plans) {
+  bool isBeaten(DataPlan plan) => plans.any(
+        (other) =>
+            (other.dataGb - plan.dataGb).abs() < 0.0005 &&
+            other.currency == plan.currency &&
+            other.validityDays > plan.validityDays &&
+            other.price > 0 &&
+            other.price <= plan.price,
+      );
+  return [
+    for (final plan in plans)
+      if (!isBeaten(plan)) plan,
   ];
 }
 

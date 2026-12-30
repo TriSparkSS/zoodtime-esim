@@ -19,7 +19,6 @@ import '../../data/region_catalog.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/country.dart';
 import '../../models/user_profile.dart';
-import '../profile/notifications_sheet.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -336,19 +335,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-class _TopBar extends ConsumerWidget {
+class _TopBar extends StatelessWidget {
   const _TopBar({required this.user});
 
   final UserProfile user;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final unread = ref
-        .watch(notificationsStateProvider)
-        .items
-        .where((item) => !item.read)
-        .length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
       child: Row(
@@ -381,94 +375,55 @@ class _TopBar extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  // GestureDetector(
-                  //   onTap: () => context.push('/profile/wallet'),
-                  //   child: Container(
-                  //     width: 22,
-                  //     height: 22,
-                  //     decoration: const BoxDecoration(
-                  //       color: AppColors.primary,
-                  //       shape: BoxShape.circle,
-                  //     ),
-                  //     child: const Icon(Icons.add, size: 16, color: Colors.white),
-                  //   ),
-                  // ),
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
           const Spacer(),
-          Semantics(
-            button: true,
-            label: unread > 0 ? 'Notifications, $unread unread' : 'Notifications',
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: Center(
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Material(
-                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
-                      shape: CircleBorder(
-                        side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          width: 1.5,
-                        ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          showAppNotificationsSheet(context, ref);
-                        },
-                        child: const SizedBox(
-                          width: 40,
-                          height: 40,
-                          child: Center(
-                            child: AppSvgIcon(
-                              AppIcons.notification,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ),
+          Tooltip(
+            message: AppLocalizations.of(context).profile,
+            child: Material(
+              color: Colors.black,
+              shape: CircleBorder(
+                side: BorderSide(
+                  color: Colors.white,
+                  width: 2,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  context.push('/profile');
+                },
+                child: const SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Center(
+                    child: AppSvgIcon(
+                      AppIcons.profile,
+                      color: Colors.white,
+                      size: 22,
                     ),
-                    Positioned(
-                      right: -4,
-                      top: -4,
-                      child: IgnorePointer(
-                        child: AnimatedScale(
-                          scale: unread > 0 ? 1 : 0,
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeOutBack,
-                          child: Container(
-                            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF4D4F),
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                            child: Text(
-                              unread > 99 ? '99+' : '$unread',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                height: 1,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          )        ],
+          ),
+        ],
       ),
     );
   }

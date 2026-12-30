@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/country_image.dart';
+import '../../core/widgets/esim_support_notice.dart';
 import '../../core/widgets/glass.dart';
+import '../../core/widgets/region_cards.dart';
 import '../../data/plan_filters.dart';
 import '../../data/providers.dart';
 import '../../data/region_catalog.dart';
@@ -52,12 +54,15 @@ class _CountryDetailScreenState extends ConsumerState<CountryDetailScreen> {
     required double dataGb,
     required int days,
   }) {
-    for (final plan in plans) {
-      if (_sameData(plan.dataGb, dataGb) && plan.validityDays == days) {
-        return plan;
-      }
-    }
-    return plans.isEmpty ? null : plans.first;
+    final matches = [
+      for (final plan in plans)
+        if (_sameData(plan.dataGb, dataGb) && plan.validityDays == days) plan,
+    ];
+    if (matches.isEmpty) return null;
+    // Regional and global duplicates can differ in coverage, so price alone
+    // can't choose between them; keep the API's order there.
+    if (widget.packageScope != PlanScope.local) return matches.first;
+    return matches.reduce((a, b) => b.price < a.price ? b : a);
   }
 
   @override
@@ -128,8 +133,16 @@ class _CountryDetailScreenState extends ConsumerState<CountryDetailScreen> {
                   SliverToBoxAdapter(
                     child: _DetailHeader(
                       country: country,
+                      region: widget.packageScope == PlanScope.regional
+                          ? region
+                          : null,
                       title: title,
                       l10n: l10n,
+                    ),
+                  ),
+                  const SliverToBoxAdapter(
+                    child: EsimSupportNotice(
+                      padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
                     ),
                   ),
                   if (loading)
@@ -434,41 +447,51 @@ class _DurationChips extends StatelessWidget {
 class _DetailHeader extends StatelessWidget {
   const _DetailHeader({
     required this.country,
+    required this.region,
     required this.title,
     required this.l10n,
   });
 
   final Country country;
+
+  /// Set for regional plans: shows the region artwork instead of a photo.
+  final RegionDestination? region;
   final String title;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
+    final region = this.region;
+    final onArtwork = region != null;
     return SizedBox(
       height: 260,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CountryCoverImage(
-            countryId: country.id,
-            imageUrl: country.imageUrl,
-            borderRadius: BorderRadius.zero,
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x66000000),
-                  Color(0x00000000),
-                  Color(0x99000000),
-                  Color(0xE6000000),
-                ],
-                stops: [0, 0.38, 0.72, 1],
+          if (region != null)
+            RegionArtwork(region: region)
+          else ...[
+            CountryCoverImage(
+              countryId: country.id,
+              imageUrl: country.imageUrl,
+              borderRadius: BorderRadius.zero,
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x66000000),
+                    Color(0x00000000),
+                    Color(0x99000000),
+                    Color(0xE6000000),
+                  ],
+                  stops: [0, 0.38, 0.72, 1],
+                ),
               ),
             ),
-          ),
+          ],
           SafeArea(
             bottom: false,
             child: Padding(
@@ -483,31 +506,25 @@ class _DetailHeader extends StatelessWidget {
                       ),
                       const Spacer(),
                       Container(
-                        padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 7,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.94),
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: Row(
-                          children: [
-                            CountryFlagImage(
-                              countryId: country.id,
-                              size: 22,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.lightText,
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.lightText,
+                          ),
                         ),
                       ),
                       const Spacer(),
-                      const _CircleIcon(icon: Icons.signal_cellular_alt_rounded),
+                      // Balances the back button so the title stays centered.
+                      const SizedBox(width: 40),
                     ],
                   ),
                   const Spacer(),
@@ -521,21 +538,35 @@ class _DetailHeader extends StatelessWidget {
             bottom: 0,
             child: Container(
               padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0x00000000),
-                    Color(0xCC000000),
-                  ],
-                ),
-              ),
+              decoration: onArtwork
+                  ? null
+                  : const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0x00000000),
+                          Color(0xCC000000),
+                        ],
+                      ),
+                    ),
               child: Row(
                 children: [
-                  _Meta(label: l10n.topUp, value: l10n.available),
-                  _Meta(label: l10n.networkType, value: l10n.upTo5g),
-                  _Meta(label: l10n.planType, value: l10n.dataOnly),
+                  _Meta(
+                    label: l10n.topUp,
+                    value: l10n.available,
+                    dark: onArtwork,
+                  ),
+                  _Meta(
+                    label: l10n.networkType,
+                    value: l10n.upTo5g,
+                    dark: onArtwork,
+                  ),
+                  _Meta(
+                    label: l10n.planType,
+                    value: l10n.dataOnly,
+                    dark: onArtwork,
+                  ),
                 ],
               ),
             ),
@@ -570,13 +601,21 @@ class _CircleIcon extends StatelessWidget {
 }
 
 class _Meta extends StatelessWidget {
-  const _Meta({required this.label, required this.value});
+  const _Meta({
+    required this.label,
+    required this.value,
+    required this.dark,
+  });
 
   final String label;
   final String value;
 
+  /// Dark text, for the pale region artwork.
+  final bool dark;
+
   @override
   Widget build(BuildContext context) {
+    final color = dark ? AppColors.lightText : Colors.white;
     return Expanded(
       child: Column(
         children: [
@@ -584,25 +623,25 @@ class _Meta extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: color.withValues(alpha: 0.85),
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              shadows: const [
-                Shadow(color: Colors.black54, blurRadius: 8),
-              ],
+              shadows: dark
+                  ? null
+                  : const [Shadow(color: Colors.black54, blurRadius: 8)],
             ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: color,
               fontWeight: FontWeight.w800,
               fontSize: 15,
-              shadows: [
-                Shadow(color: Colors.black87, blurRadius: 10),
-              ],
+              shadows: dark
+                  ? null
+                  : const [Shadow(color: Colors.black87, blurRadius: 10)],
             ),
           ),
         ],

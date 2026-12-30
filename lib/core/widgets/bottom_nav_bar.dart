@@ -26,11 +26,10 @@ class AppBottomNavBar extends StatelessWidget {
     final items = [
       _NavSpec(AppIcons.home, AppIcons.homeFilled, l10n.home),
       _NavSpec(AppIcons.esim, AppIcons.esimFilled, l10n.myEsims),
-      _NavSpec(AppIcons.profile, AppIcons.profileFilled, l10n.profile),
     ];
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(48, 0, 48, bottom > 8 ? bottom : 12),
+      padding: EdgeInsets.fromLTRB(88, 0, 88, bottom > 8 ? bottom : 12),
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(32),

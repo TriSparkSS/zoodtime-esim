@@ -128,7 +128,10 @@ const mockFaqs = <FaqItem>[
     question: 'Which devices support eSIM?',
     answer:
         'Most iPhones from XS onward, Google Pixel 3+, Samsung Galaxy S20+, '
-        'and many recent flagships. Check Settings → Cellular for an “Add eSIM” option.',
+        'and many recent flagships. Dial *#06#: if you see an EID, your phone has eSIM. '
+        'The in-app check finds eSIM hardware but cannot detect a carrier '
+        'lock, may be wrong for iPhones from mainland China, and does not '
+        'guarantee that a specific eSIM can be installed.',
   ),
   FaqItem(
     question: 'How does eSIM installation work?',

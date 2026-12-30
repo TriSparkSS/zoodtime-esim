@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/app_links.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/utils/formatters.dart';
-import '../../core/utils/referral_share.dart';
 import '../../core/widgets/glass.dart';
+import '../../data/esim_support.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
-import 'notifications_sheet.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -89,267 +87,75 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(userProvider);
+    final esimSupport = ref.watch(esimSupportProvider).valueOrNull;
     final language = ref.watch(localeProvider);
     final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark ||
         (themeMode == ThemeMode.system &&
             MediaQuery.platformBrightnessOf(context) == Brightness.dark);
 
-    return HomeSkyBackground(
+    return SoftSkyBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(l10n.profile), centerTitle: true),
         body: SafeArea(
+          top: false,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  l10n.profile,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18,
+              _AccountCard(
+                initials: user.avatarInitials,
+                needsEmail: user.email.isEmpty,
+                onTap: () => context.push('/profile/account'),
+              ),
+              const SizedBox(height: 24),
+              _Group(
+                isDark: isDark,
+                children: [
+                  _ProfileRow(
+                    icon: esimSupport == false
+                        ? Icons.warning_amber_rounded
+                        : Icons.phone_iphone_rounded,
+                    colors: esimSupport == false ? _amber : _green,
+                    title: switch (esimSupport) {
+                      true => l10n.deviceSupportsEsim,
+                      false => l10n.deviceMayNotSupportEsimShort,
+                      null => l10n.checkEsimSupport,
+                    },
+                    trailing: l10n.supportedDevices,
+                    onTap: () => context.push('/profile/devices'),
                   ),
-                ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _Group(
+                isDark: isDark,
+                children: [
+                  _ProfileRow(
+                    icon: Icons.translate_rounded,
+                    colors: _blue,
+                    title: l10n.language,
+                    trailing: language.label,
+                    trailingPill: true,
+                    onTap: () => _pickLanguage(context, ref),
+                  ),
+                ],
               ),
               const SizedBox(height: 14),
-              _ProfileCard(
+              _Group(
                 isDark: isDark,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    GestureDetector(
-                      onTap: () => context.push('/profile/wallet'),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF7C5CFF)
-                                  .withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Icons.stars_rounded,
-                              color: Color(0xFF7C5CFF),
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.bonusBalance,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Theme.of(context).hintColor,
-                                  ),
-                                ),
-                                Text(
-                                  Formatters.money(user.cashbackBalance),
-                                  style: AppTheme.priceStyle(
-                                    context,
-                                    fontSize: 22,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.referralExplain,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.35,
-                        color: Theme.of(context).hintColor,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: AppColors.popular.withValues(alpha: 0.28),
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.referralCode,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Theme.of(context).hintColor,
-                                  ),
-                                ),
-                                Text(
-                                  user.referralCode,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () =>
-                                shareReferralCode(context, user.referralCode),
-                            icon: Icon(
-                              Icons.ios_share_rounded,
-                              size: 18,
-                              color: AppColors.popular,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 42,
-                      child: OutlinedButton(
-                        onPressed: () =>
-                            shareReferralCode(context, user.referralCode),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.popular,
-                          side: const BorderSide(color: AppColors.popular),
-                          shape: const StadiumBorder(),
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14,
-                          ),
-                        ),
-                        child: Text(l10n.shareCode),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              _ProfileCard(
-                isDark: isDark,
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 22,
-                          backgroundColor:
-                              AppColors.popular.withValues(alpha: 0.14),
-                          child: Text(
-                            user.avatarInitials,
-                            style: const TextStyle(
-                              color: AppColors.popular,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            user.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    if (user.email.isNotEmpty)
-                      _ProfileRow(
-                        icon: Icons.verified_rounded,
-                        iconColor: AppColors.success,
-                        title: l10n.emailVerified,
-                        tappable: false,
-                      ),
-                    _ProfileRow(
-                      icon: Icons.person_outline_rounded,
-                      title: l10n.account,
-                      onTap: () => context.push('/profile/account'),
-                    ),
-                    _ProfileRow(
-                      icon: Icons.receipt_long_outlined,
-                      title: l10n.orderHistory,
-                      onTap: () => context.go('/esims'),
-                    ),
-                    _ProfileRow(
-                      icon: Icons.credit_card_outlined,
-                      title: l10n.savedCards,
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.savedCards)),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              _ProfileCard(
-                isDark: isDark,
-                child: Column(
-                  children: [
-                    _ProfileRow(
-                      icon: Icons.translate_rounded,
-                      title: l10n.language,
-                      trailing: language.label,
-                      onTap: () => _pickLanguage(context, ref),
-                    ),
-                    _ProfileRow(
-                      icon: Icons.notifications_none_rounded,
-                      title: l10n.notificationSettings,
-                      onTap: () => showAppNotificationsSheet(context, ref),
-                    ),
-                    _ProfileRow(
-                      icon: Icons.help_outline_rounded,
-                      title: l10n.helpCenter,
-                      onTap: () => context.push('/profile/support'),
-                    ),
-                    _ProfileRow(
-                      icon: Icons.quiz_outlined,
-                      title: l10n.faq,
-                      onTap: () => context.push('/profile/support'),
-                    ),
-                    _ProfileRow(
-                      icon: Icons.info_outline_rounded,
-                      title: l10n.additionalInfo,
-                      onTap: () {},
-                    ),
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      visualDensity: VisualDensity.compact,
-                      secondary: Icon(
-                        Icons.dark_mode_outlined,
-                        size: 20,
-                        color: AppColors.popular,
-                      ),
-                      title: Text(
-                        l10n.darkMode,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
+                children: [
+                  _ProfileRow(
+                    icon: Icons.receipt_long_outlined,
+                    colors: _blue,
+                    title: l10n.orderHistory,
+                    onTap: () => context.go('/esims'),
+                  ),
+                  _ProfileRow(
+                    icon: Icons.dark_mode_outlined,
+                    colors: _slate,
+                    title: l10n.darkMode,
+                    control: Switch.adaptive(
                       value: isDark,
                       activeThumbColor: AppColors.accent,
                       onChanged: (v) {
@@ -357,27 +163,68 @@ class ProfileScreen extends ConsumerWidget {
                             v ? ThemeMode.dark : ThemeMode.light;
                       },
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              _ProfileCard(
+              const SizedBox(height: 14),
+              _Group(
                 isDark: isDark,
-                child: _ProfileRow(
-                  icon: Icons.logout_rounded,
-                  iconColor: AppColors.error,
-                  title: l10n.logOut,
-                  titleColor: AppColors.error,
-                  showChevron: false,
-                  onTap: () {
+                children: [
+                  if (AppLinks.videoGuides.isNotEmpty)
+                    _ProfileRow(
+                      icon: Icons.play_circle_outline_rounded,
+                      colors: _gold,
+                      title: l10n.videoGuides,
+                      onTap: () => openAppLink(AppLinks.videoGuides),
+                    ),
+                  _ProfileRow(
+                    icon: Icons.headset_mic_outlined,
+                    colors: _gold,
+                    title: l10n.helpAndContact,
+                    onTap: () => context.push('/profile/support'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _Group(
+                isDark: isDark,
+                children: [
+                  _ProfileRow(
+                    icon: Icons.info_outline_rounded,
+                    colors: _slate,
+                    title: l10n.privacyPolicy,
+                    onTap: () => openAppLink(AppLinks.privacy),
+                  ),
+                  _ProfileRow(
+                    icon: Icons.info_outline_rounded,
+                    colors: _slate,
+                    title: l10n.termsAndConditions,
+                    onTap: () => openAppLink(AppLinks.terms),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 28),
+              Center(
+                child: TextButton(
+                  onPressed: () {
                     ref.read(authStateProvider.notifier).logout();
                     context.go('/auth');
                   },
+                  child: Text(
+                    l10n.logOut,
+                    style: const TextStyle(
+                      color: AppColors.popular,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.popular,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
               Text(
                 'Ver. 1.0.0',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Theme.of(context).hintColor,
                   fontSize: 12,
@@ -391,32 +238,175 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({
-    required this.child,
-    required this.isDark,
+const _green = [Color(0xFF22D35E), Color(0xFF0FA83F)];
+const _amber = [Color(0xFFFBBF24), Color(0xFFD97706)];
+const _blue = [Color(0xFF4FB2FF), Color(0xFF2486F0)];
+const _gold = [Color(0xFFE0CC33), Color(0xFFBCA200)];
+const _slate = [Color(0xFF7D97B2), Color(0xFF596470)];
+
+class _AccountCard extends StatelessWidget {
+  const _AccountCard({
+    required this.initials,
+    required this.needsEmail,
+    required this.onTap,
   });
 
-  final Widget child;
+  final String initials;
+  final bool needsEmail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF5BB8FF), Color(0xFF1F7AF0)],
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Stack(
+            children: [
+              const PositionedDirectional(
+                end: 130,
+                top: 6,
+                child: Icon(Icons.cloud, color: Color(0x4DFFFFFF), size: 30),
+              ),
+              const PositionedDirectional(
+                end: 48,
+                bottom: 10,
+                child: Icon(Icons.cloud, color: Color(0x59FFFFFF), size: 46),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 64,
+                          height: 64,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0B3A5C),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: Text(
+                            initials,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 20,
+                            ),
+                          ),
+                        ),
+                        if (needsEmail)
+                          const PositionedDirectional(
+                            end: -2,
+                            top: -2,
+                            child: CircleAvatar(
+                              radius: 10,
+                              backgroundColor: AppColors.error,
+                              child: Icon(
+                                Icons.priority_high_rounded,
+                                size: 13,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.accountSettings,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                          if (needsEmail) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              l10n.addEmail,
+                              style: const TextStyle(
+                                color: AppColors.accentSoft,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white,
+                      size: 26,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// White card holding one or more rows, with a line between them.
+class _Group extends StatelessWidget {
+  const _Group({required this.children, required this.isDark});
+
+  final List<Widget> children;
   final bool isDark;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+    final line = isDark
+        ? Colors.white.withValues(alpha: 0.1)
+        : const Color(0xFFE6ECF2);
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xF21A2433) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: AppColors.cardShadow(isDark),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: child,
+      child: Material(
+        color: AppColors.cardFill(isDark),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            for (final (i, child) in children.indexed) ...[
+              if (i > 0) Divider(height: 1, thickness: 1, color: line),
+              child,
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -424,76 +414,81 @@ class _ProfileCard extends StatelessWidget {
 class _ProfileRow extends StatelessWidget {
   const _ProfileRow({
     required this.icon,
+    required this.colors,
     required this.title,
     this.onTap,
     this.trailing,
-    this.iconColor,
-    this.titleColor,
-    this.showChevron = true,
-    this.tappable = true,
+    this.trailingPill = false,
+    this.control,
   });
 
   final IconData icon;
+  final List<Color> colors;
   final String title;
   final VoidCallback? onTap;
   final String? trailing;
-  final Color? iconColor;
-  final Color? titleColor;
-  final bool showChevron;
-  final bool tappable;
+  final bool trailingPill;
+
+  /// Replaces the arrow, for example with a switch.
+  final Widget? control;
 
   @override
   Widget build(BuildContext context) {
+    final trailing = this.trailing;
     return InkWell(
-      onTap: tappable ? onTap : null,
-      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.all(12),
         child: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
+              width: 42,
+              height: 42,
               decoration: BoxDecoration(
-                color: (iconColor ?? AppColors.popular).withValues(alpha: 0.12),
-                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: colors,
+                ),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(
-                icon,
-                size: 16,
-                color: iconColor ?? AppColors.popular,
-              ),
+              child: Icon(icon, size: 24, color: Colors.white),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 title,
-                style: TextStyle(
+                style: const TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 13.5,
-                  color: titleColor,
+                  fontSize: 15,
+                  height: 1.3,
                 ),
               ),
             ),
             if (trailing != null)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
+              Container(
+                constraints: const BoxConstraints(maxWidth: 140),
+                margin: const EdgeInsetsDirectional.only(start: 8),
+                padding: trailingPill
+                    ? const EdgeInsets.symmetric(horizontal: 12, vertical: 7)
+                    : EdgeInsets.zero,
+                decoration: trailingPill
+                    ? BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: const Color(0x33808B99)),
+                      )
+                    : null,
                 child: Text(
-                  trailing!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).hintColor,
+                  trailing,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-            if (showChevron && tappable)
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: Theme.of(context).hintColor,
-              ),
+            const SizedBox(width: 4),
+            control ?? const Icon(Icons.chevron_right_rounded, size: 24),
           ],
         ),
       ),

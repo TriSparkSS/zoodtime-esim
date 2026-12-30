@@ -85,6 +85,39 @@ class RegionMapCard extends StatelessWidget {
   }
 }
 
+/// The region card's colors and continent shape as a full-width backdrop.
+class RegionArtwork extends StatelessWidget {
+  const RegionArtwork({super.key, required this.region});
+
+  final RegionDestination region;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: region.colors,
+        ),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Same proportions as the card, so the continent isn't stretched.
+          Center(
+            child: AspectRatio(
+              aspectRatio: 1.02,
+              child: CustomPaint(painter: _ContinentPainter(region.continent)),
+            ),
+          ),
+          if (region.continent == ContinentId.asia) const _StarDust(),
+        ],
+      ),
+    );
+  }
+}
+
 class GlobalCoverageCard extends StatelessWidget {
   const GlobalCoverageCard({super.key, required this.onTap});
 

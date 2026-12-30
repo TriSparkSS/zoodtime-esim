@@ -22,7 +22,10 @@ import '../phone/number_picker_screen.dart';
 import '../phone/phone_screen.dart';
 import '../phone/sms_thread_screen.dart';
 import '../profile/account_info_screen.dart';
+import '../profile/invite_friends_screen.dart';
 import '../profile/profile_screen.dart';
+import '../profile/supported_devices_screen.dart';
+import '../profile/wallet_history_screen.dart';
 import '../profile/wallet_screen.dart';
 import '../support/support_screen.dart';
 import 'main_shell.dart';
@@ -40,7 +43,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isAuth = loc.startsWith('/auth');
       final isSplash = loc == '/splash';
 
-      if (!auth.isReady) return isSplash ? null : '/splash';
+      if (!auth.isReady || !ref.read(splashDoneProvider)) {
+        return isSplash ? null : '/splash';
+      }
       if (!auth.isAuthenticated && !isAuth) return '/auth';
       if (auth.isAuthenticated && (isAuth || isSplash)) return '/home';
       return null;
@@ -131,30 +136,47 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          StatefulShellBranch(
+        ],
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootKey,
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+        routes: [
+          GoRoute(
+            parentNavigatorKey: _rootKey,
+            path: 'account',
+            builder: (context, state) => const AccountInfoScreen(),
+          ),
+          GoRoute(
+            parentNavigatorKey: _rootKey,
+            path: 'wallet',
+            builder: (context, state) => const WalletScreen(),
             routes: [
               GoRoute(
-                path: '/profile',
-                builder: (context, state) => const ProfileScreen(),
-                routes: [
-                  GoRoute(
-                    parentNavigatorKey: _rootKey,
-                    path: 'account',
-                    builder: (context, state) => const AccountInfoScreen(),
-                  ),
-                  GoRoute(
-                    parentNavigatorKey: _rootKey,
-                    path: 'wallet',
-                    builder: (context, state) => const WalletScreen(),
-                  ),
-                  GoRoute(
-                    parentNavigatorKey: _rootKey,
-                    path: 'support',
-                    builder: (context, state) => const SupportScreen(),
-                  ),
-                ],
+                parentNavigatorKey: _rootKey,
+                path: 'history',
+                builder: (context, state) =>
+                    const WalletHistoryScreen(),
+              ),
+              GoRoute(
+                parentNavigatorKey: _rootKey,
+                path: 'invite',
+                builder: (context, state) =>
+                    const InviteFriendsScreen(),
               ),
             ],
+          ),
+          GoRoute(
+            parentNavigatorKey: _rootKey,
+            path: 'devices',
+            builder: (context, state) =>
+                const SupportedDevicesScreen(),
+          ),
+          GoRoute(
+            parentNavigatorKey: _rootKey,
+            path: 'support',
+            builder: (context, state) => const SupportScreen(),
           ),
         ],
       ),
@@ -215,6 +237,7 @@ class _RouterRefresh extends ChangeNotifier {
         notifyListeners();
       }
     });
+    ref.listen(splashDoneProvider, (_, _) => notifyListeners());
   }
 
   final Ref ref;
