@@ -18,6 +18,8 @@ class EsimApp extends ConsumerWidget {
     final language = ref.watch(localeProvider);
     final router = ref.watch(appRouterProvider);
 
+
+
     return MaterialApp.router(
       title: 'eSIMo',
       debugShowCheckedModeBanner: false,
