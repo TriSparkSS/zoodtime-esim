@@ -5,6 +5,7 @@
         android:required="false"/>
 
     <application
+
         android:label="esimnew"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
