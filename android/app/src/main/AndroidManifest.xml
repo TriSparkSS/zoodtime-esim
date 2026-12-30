@@ -3,6 +3,7 @@
     <uses-feature
         android:name="android.hardware.telephony.euicc"
         android:required="false"/>
+
     <application
         android:label="esimnew"
         android:name="${applicationName}"
