@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/utils/formatters.dart';
 import '../../data/providers.dart';
+import '../../l10n/app_localizations.dart';
 
 class SmsThreadScreen extends ConsumerStatefulWidget {
   const SmsThreadScreen({super.key, required this.threadId});
@@ -27,6 +27,7 @@ class _SmsThreadScreenState extends ConsumerState<SmsThreadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final thread = ref
         .watch(smsThreadsProvider)
         .where((t) => t.id == widget.threadId)
@@ -36,7 +37,7 @@ class _SmsThreadScreenState extends ConsumerState<SmsThreadScreen> {
       return Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(),
-        body: const Center(child: Text('Conversation not found')),
+        body: Center(child: Text(l10n.conversationNotFound)),
       );
     }
 
@@ -100,7 +101,7 @@ class _SmsThreadScreenState extends ConsumerState<SmsThreadScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          Formatters.time(m.timestamp),
+                          l10n.time(m.timestamp),
                           style: TextStyle(
                             fontSize: 10,
                             color: m.isMine
@@ -124,8 +125,8 @@ class _SmsThreadScreenState extends ConsumerState<SmsThreadScreen> {
                   Expanded(
                     child: TextField(
                       controller: _controller,
-                      decoration: const InputDecoration(
-                        hintText: 'Message',
+                      decoration: InputDecoration(
+                        hintText: l10n.typeMessage,
                         isDense: true,
                       ),
                     ),
@@ -139,7 +140,11 @@ class _SmsThreadScreenState extends ConsumerState<SmsThreadScreen> {
                       if (_controller.text.trim().isEmpty) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Sent: ${_controller.text.trim()} (demo)'),
+                          content: Text(
+                            l10n.demoAction(
+                              l10n.messageSent(_controller.text.trim()),
+                            ),
+                          ),
                         ),
                       );
                       _controller.clear();

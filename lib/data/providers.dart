@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/country.dart';
 import '../models/phone_models.dart';
 import '../models/user_profile.dart';
@@ -62,14 +63,36 @@ final sessionBootstrapProvider = Provider<void>((ref) {
     }
   });
 
+  // The server answers in the app language.
+  ref.listen(localeProvider, (prev, next) {
+    if (ref.read(authStateProvider).hasToken) loadRemote();
+  });
+
   if (ref.read(authStateProvider).hasToken) loadRemote();
 });
+
+/// Orders countries by the name shown in the app language.
+int Function(Country, Country) _byShownName(AppLanguage language) {
+  final l10n = AppLocalizations(language);
+  String key(Country c) =>
+      _withoutAccent(c.displayName(l10n.countryName(c.id)));
+  return (a, b) => key(a).compareTo(key(b));
+}
+
+/// Keeps names such as "Österreich" and "Égypte" from sorting after Z.
+String _withoutAccent(String name) {
+  const plain = {'Ä': 'A', 'Á': 'A', 'É': 'E', 'Î': 'I', 'Ö': 'O', 'Ü': 'U'};
+  final first = name.isEmpty ? '' : name[0];
+  final base = plain[first];
+  return base == null ? name : base + name.substring(1);
+}
 
 final countriesProvider = Provider<List<Country>>((ref) {
   final remote = ref.watch(remoteCountriesProvider);
   final regional = mockCountries.where((c) => c.isRegional || c.isGlobal);
+  final byName = _byShownName(ref.watch(localeProvider));
   return [
-    ...mergeCatalogCountries(remote),
+    ...mergeCatalogCountries(remote)..sort(byName),
     ...regional,
   ];
 });
@@ -83,17 +106,18 @@ final popularCountriesProvider = Provider<List<Country>>((ref) {
 
 final filteredHomeCountriesProvider = Provider<List<Country>>((ref) {
   final scope = ref.watch(homeScopeFilterProvider);
+  final byName = _byShownName(ref.watch(localeProvider));
   final list = [...ref.watch(countriesProvider)];
   switch (scope) {
     case PlanScope.local:
       return list.where((c) => !c.isRegional && !c.isGlobal).toList()
-        ..sort((a, b) => a.name.compareTo(b.name));
+        ..sort(byName);
     case PlanScope.regional:
       return list.where((c) => c.isRegional).toList()
-        ..sort((a, b) => a.name.compareTo(b.name));
+        ..sort(byName);
     case PlanScope.global:
       return list.where((c) => c.isGlobal).toList()
-        ..sort((a, b) => a.name.compareTo(b.name));
+        ..sort(byName);
   }
 });
 
@@ -105,6 +129,8 @@ final promoBannersProvider = Provider<List<PromoBanner>>((ref) {
 
 final packagesProvider =
     FutureProvider.family<List<DataPlan>, String>((ref, countryId) async {
+  // Package names come from the server in the app language.
+  ref.watch(localeProvider);
   final auth = ref.watch(authStateProvider);
   if (!auth.hasToken) return plansForCountry(countryId);
   try {
@@ -203,11 +229,8 @@ Future<void> refreshHomeData(WidgetRef ref) async {
   }
 }
 final paymentMethodsProvider = Provider((ref) => mockPaymentMethods);
-final faqsProvider = Provider((ref) => mockFaqs);
 final supportMessagesProvider =
     StateProvider<List<SupportMessage>>((ref) => [...mockSupportMessages]);
-final usageHistoryProvider = Provider((ref) => mockUsageHistory);
-
 /// Simulated loading flag for shimmer demos.
 final homeLoadingProvider = StateProvider<bool>((ref) => false);
 final esimsLoadingProvider = StateProvider<bool>((ref) => false);

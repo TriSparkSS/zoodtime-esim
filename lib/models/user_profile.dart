@@ -154,12 +154,6 @@ class RegionalBundle {
   final String imageUrl;
 }
 
-class FaqItem {
-  const FaqItem({required this.question, required this.answer});
-  final String question;
-  final String answer;
-}
-
 class SupportMessage {
   const SupportMessage({
     required this.id,

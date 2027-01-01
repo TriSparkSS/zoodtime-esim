@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 
 class DialPadScreen extends StatefulWidget {
   const DialPadScreen({super.key});
@@ -25,6 +26,7 @@ class _DialPadScreenState extends State<DialPadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final keys = [
       ['1', ''],
       ['2', 'ABC'],
@@ -42,13 +44,13 @@ class _DialPadScreenState extends State<DialPadScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Keypad')),
+      appBar: AppBar(title: Text(l10n.keypad)),
       body: SafeArea(
         child: Column(
           children: [
             const Spacer(),
             Text(
-              _digits.isEmpty ? 'Enter number' : _digits,
+              _digits.isEmpty ? l10n.enterNumber : _digits,
               style: TextStyle(
                 fontSize: _digits.length > 12 ? 28 : 36,
                 fontWeight: FontWeight.w700,
@@ -119,7 +121,9 @@ class _DialPadScreenState extends State<DialPadScreen> {
                   onTap: () {
                     if (_digits.isEmpty) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Calling $_digits… (demo)')),
+                      SnackBar(content: Text(
+                          l10n.demoAction(l10n.callingNumber(_digits)),
+                        )),
                     );
                   },
                   child: Container(

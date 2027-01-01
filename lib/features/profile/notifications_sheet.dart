@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/utils/formatters.dart';
 import '../../core/widgets/glass.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
@@ -76,6 +75,7 @@ class _NotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
@@ -83,11 +83,11 @@ class _NotificationTile extends StatelessWidget {
         child: const Icon(Icons.notifications_none, color: AppColors.primary),
       ),
       title: Text(
-        item.title,
+        item.title.isEmpty ? l10n.notifications : item.title,
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
       subtitle: Text(
-        item.body.isEmpty ? Formatters.dateTime(item.createdAt) : item.body,
+        item.body.isEmpty ? l10n.dateTime(item.createdAt) : item.body,
       ),
     );
   }

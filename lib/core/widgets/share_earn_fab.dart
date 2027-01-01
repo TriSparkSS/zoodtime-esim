@@ -122,15 +122,22 @@ class _ShareEarnFab extends StatelessWidget {
             color: AppColors.lightText,
           ),
           const SizedBox(height: 2),
-          Text(
-            l10n.shareAndEarn,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: const TextStyle(
-              fontSize: 8,
-              fontWeight: FontWeight.w800,
-              height: 1.1,
-              color: AppColors.lightText,
+          // Shrinks longer words instead of breaking them in the middle.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 64),
+              child: Text(
+                l10n.shareAndEarn,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: const TextStyle(
+                  fontSize: 8,
+                  fontWeight: FontWeight.w800,
+                  height: 1.1,
+                  color: AppColors.lightText,
+                ),
+              ),
             ),
           ),
         ],

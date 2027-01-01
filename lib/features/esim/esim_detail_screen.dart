@@ -6,7 +6,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/country_image.dart';
-import '../../core/widgets/pill_tag.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/owned_esim.dart';
@@ -21,151 +20,36 @@ class EsimDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final esims = ref.watch(ownedEsimsProvider);
     final esim = esims.where((e) => e.id == esimId).firstOrNull;
-    final history = ref.watch(usageHistoryProvider);
 
     if (esim == null) {
       return Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(),
-        body: const Center(child: Text('eSIM not found')),
+        body: Center(child: Text(l10n.esimNotFound)),
       );
     }
 
-    final statusLabel = switch (esim.status) {
-      EsimStatus.active => 'Active',
-      EsimStatus.expired => 'Expired',
-      EsimStatus.inactive => 'Inactive',
-    };
-
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(esim.countryName)),
+      appBar: AppBar(title: Text(l10n.placeName(esim.countryName))),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        // Moves only when the content really doesn't fit the screen.
+        physics: const ClampingScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          4,
+          20,
+          MediaQuery.paddingOf(context).bottom + 12,
+        ),
         children: [
           Hero(
             tag: 'esim-${esim.id}',
             child: Material(
               color: Colors.transparent,
-              child: Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  gradient: AppColors.walletGradient,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Column(
-                  children: [
-                    CountryFlagImage(
-                      countryId: esim.countryId,
-                      size: 48,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    const SizedBox(height: 8),
-                    PillTag.status(statusLabel),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: 160,
-                      height: 160,
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: esim.usageRatio),
-                        duration: const Duration(milliseconds: 900),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, value, _) {
-                          return Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              CircularProgressIndicator(
-                                value: value,
-                                strokeWidth: 12,
-                                backgroundColor:
-                                    Colors.white.withValues(alpha: 0.2),
-                                valueColor: AlwaysStoppedAnimation(
-                                  value > 0.85
-                                      ? AppColors.warning
-                                      : Colors.white,
-                                ),
-                                strokeCap: StrokeCap.round,
-                              ),
-                              Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      Formatters.dataAmount(esim.remainingGb),
-                                      style: AppTheme.priceStyle(
-                                        context,
-                                        fontSize: 28,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    Text(
-                                      'left',
-                                      style: TextStyle(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.75),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      '${Formatters.dataAmount(esim.dataUsedGb)} of ${Formatters.dataAmount(esim.dataTotalGb)} used',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              child: _UsageCard(esim: esim),
             ),
           ),
-          const SizedBox(height: 24),
-          Text(
-            'Usage this week',
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 120,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: history.map((p) {
-                final max = history
-                    .map((e) => e.gb)
-                    .reduce((a, b) => a > b ? a : b);
-                final h = (p.gb / max) * 90;
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Container(
-                          height: h.clamp(8, 90),
-                          decoration: BoxDecoration(
-                            gradient: AppColors.accentGradient,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(p.label, style: const TextStyle(fontSize: 11)),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
@@ -192,19 +76,150 @@ class EsimDetailScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _InfoCard(
             rows: [
               (
                 l10n.tariff,
-                '${esim.countryName} ${Formatters.dataAmount(esim.dataTotalGb)} ${Formatters.days(esim.daysRemaining)}',
+                '${l10n.placeName(esim.countryName)} ${Formatters.dataAmount(esim.dataTotalGb)} ${l10n.days(esim.daysRemaining)}',
               ),
               (l10n.daysRemaining, '${esim.daysRemaining}'),
               (l10n.iccidLabel.replaceAll(':', ''), _formatIccid(esim.iccid)),
-              (l10n.activatedOn, Formatters.shortDate(esim.activatedAt)),
+              (l10n.activatedOn, l10n.shortDate(esim.activatedAt)),
             ],
           ),
-          SizedBox(height: 100)
+        ],
+      ),
+    );
+  }
+}
+
+class _UsageCard extends StatelessWidget {
+  const _UsageCard({required this.esim});
+
+  final OwnedEsim esim;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final statusColor = switch (esim.status) {
+      EsimStatus.active => AppColors.success,
+      EsimStatus.expired => AppColors.error,
+      EsimStatus.inactive => AppColors.warning,
+    };
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: AppColors.walletGradient,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 108,
+            height: 108,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: esim.usageRatio),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) {
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: value,
+                      strokeWidth: 9,
+                      backgroundColor: Colors.white.withValues(alpha: 0.2),
+                      valueColor: AlwaysStoppedAnimation(
+                        value > 0.85 ? AppColors.warning : Colors.white,
+                      ),
+                      strokeCap: StrokeCap.round,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              Formatters.dataAmount(esim.remainingGb),
+                              textDirection: TextDirection.ltr,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.visible,
+                              style: AppTheme.priceStyle(
+                                context,
+                                fontSize: 21,
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              l10n.dataLeft,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.white.withValues(alpha: 0.85),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    CountryFlagImage(
+                      countryId: esim.countryId,
+                      size: 36,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    // Solid white, so the status is readable on the blue card.
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        l10n.esimStatus(esim.status),
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.dataUsedOf(
+                    Formatters.dataAmount(esim.dataUsedGb),
+                    Formatters.dataAmount(esim.dataTotalGb),
+                  ),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.white.withValues(alpha: 0.95),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -218,7 +233,8 @@ String _formatIccid(String raw) {
   for (var i = 0; i < digits.length; i += 5) {
     chunks.add(digits.substring(i, i + 5 > digits.length ? digits.length : i + 5));
   }
-  return chunks.join(' ');
+  // The marks keep the groups in order inside right-to-left text.
+  return '\u2066${chunks.join(' ')}\u2069';
 }
 
 class _ActionPill extends StatelessWidget {
@@ -237,7 +253,7 @@ class _ActionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 52,
+      height: 48,
       child: filled
           ? DecoratedBox(
               decoration: BoxDecoration(
@@ -334,7 +350,7 @@ class _InfoCard extends StatelessWidget {
             if (i > 0)
               const Divider(height: 1, color: Color(0xFFEEF2F7)),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: 11),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

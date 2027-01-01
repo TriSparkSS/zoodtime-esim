@@ -93,16 +93,19 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     }
   }
 
+  /// Empties the boxes, so typing a code again starts a new check.
+  void _retryCode() {
+    _otpController.clear();
+    // The field was disabled during the check and can take focus again only
+    // after the next frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _otpFocus.requestFocus();
+    });
+  }
+
   Future<void> _verify() async {
     final l10n = AppLocalizations.of(context);
     if (_loading) return;
-    if (_code.length < 6) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.enterSixDigitCode)));
-      _otpFocus.requestFocus();
-      return;
-    }
     _otpFocus.unfocus();
     setState(() => _loading = true);
     try {
@@ -126,15 +129,16 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       setState(() => _loading = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.displayMessage)));
-      _otpFocus.requestFocus();
+      ).showSnackBar(SnackBar(content: Text(e.messageFor(l10n))));
+      _retryCode();
     } catch (e) {
+      debugPrint('OTP ERROR: $e');
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
-      _otpFocus.requestFocus();
+      ).showSnackBar(SnackBar(content: Text(l10n.somethingWentWrong)));
+      _retryCode();
     } finally {
       if (mounted && _loading) setState(() => _loading = false);
     }
@@ -157,12 +161,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.displayMessage)));
+      ).showSnackBar(SnackBar(content: Text(e.messageFor(l10n))));
     } catch (e) {
+      debugPrint('OTP ERROR: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      ).showSnackBar(SnackBar(content: Text(l10n.somethingWentWrong)));
     } finally {
       if (mounted) setState(() => _resending = false);
     }
@@ -274,35 +279,21 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                             ),
                           ),
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 50,
-                    child: FilledButton(
-                      onPressed: _loading ? null : _verify,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primaryDeep,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999),
+                  // The code is checked as soon as it is complete.
+                  if (_loading)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: Center(
+                        child: SizedBox(
+                          width: 26,
+                          height: 26,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.6,
+                            color: AppColors.primaryDeep,
+                          ),
                         ),
                       ),
-                      child: _loading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(
-                              l10n.verifyOtp,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                              ),
-                            ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -342,6 +333,8 @@ class _OtpBoxes extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Row(
+              // Digits read left to right in every language.
+              textDirection: TextDirection.ltr,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: List.generate(6, (i) {
                 final filled = i < code.length;
@@ -394,7 +387,11 @@ class _OtpBoxes extends StatelessWidget {
                   ],
                   decoration: const InputDecoration(
                     counterText: '',
+                    // The theme draws a frame for each of these states.
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
                     filled: true,
                     fillColor: Colors.transparent,
                   ),

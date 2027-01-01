@@ -207,7 +207,10 @@ class AuthController extends StateNotifier<AuthState> {
       }
       final user = credential.user;
       if (user == null) {
-        throw const ApiException('Sign-in did not return a user.');
+        throw ApiException(
+          'Sign-in did not return a user.',
+          localized: (l10n) => l10n.signInFailed,
+        );
       }
       await _completeSocialLogin(
         user,
@@ -226,7 +229,7 @@ class AuthController extends StateNotifier<AuthState> {
     await _loginWithSocial(
       () => firebaseGoogleLogin(),
       provider: 'google',
-      unavailableMessage: 'Google login is not available on this device.',
+      unavailableMessage: (l10n) => l10n.loginUnavailable('Google'),
       referralCode: referralCode,
     );
   }
@@ -235,7 +238,7 @@ class AuthController extends StateNotifier<AuthState> {
     await _loginWithSocial(
       () => firebaseAppleLogin(),
       provider: 'apple',
-      unavailableMessage: 'Apple login is available on iPhone only.',
+      unavailableMessage: (l10n) => l10n.appleLoginIphoneOnly,
       available: isAppleLoginAvailable,
       referralCode: referralCode,
     );
@@ -245,7 +248,7 @@ class AuthController extends StateNotifier<AuthState> {
     await _loginWithSocial(
       () => firebaseFacebookLogin(),
       provider: 'facebook',
-      unavailableMessage: 'Facebook login is not available on this device.',
+      unavailableMessage: (l10n) => l10n.loginUnavailable('Facebook'),
       available: isFacebookLoginAvailable,
       referralCode: referralCode,
     );
@@ -254,15 +257,21 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> _loginWithSocial(
     Future<UserCredential?> Function() signIn, {
     required String provider,
-    required String unavailableMessage,
+    required String Function(AppLocalizations l10n) unavailableMessage,
     String referralCode = '',
     bool? available,
   }) async {
     if (!(available ?? isFirebaseReady)) {
-      throw ApiException(unavailableMessage);
+      throw ApiException(
+        '$provider login is not available.',
+        localized: unavailableMessage,
+      );
     }
     if (!isFirebaseReady) {
-      throw const ApiException('Firebase is not initialized.');
+      throw ApiException(
+        'Firebase is not initialized.',
+        localized: (l10n) => l10n.errorSignInMethodDisabled,
+      );
     }
     state = state.copyWith(busy: true);
     try {
@@ -270,7 +279,10 @@ class AuthController extends StateNotifier<AuthState> {
       if (credential == null) return;
       final firebaseUser = credential.user;
       if (firebaseUser == null) {
-        throw const ApiException('Sign-in did not return a user.');
+        throw ApiException(
+          'Sign-in did not return a user.',
+          localized: (l10n) => l10n.signInFailed,
+        );
       }
       await _completeSocialLogin(
         firebaseUser,
@@ -296,7 +308,10 @@ class AuthController extends StateNotifier<AuthState> {
   }) async {
     final idToken = await firebaseUser.getIdToken();
     if (idToken == null || idToken.isEmpty) {
-      throw const ApiException('Could not get Firebase ID token.');
+      throw ApiException(
+        'Could not get Firebase ID token.',
+        localized: (l10n) => l10n.signInFailed,
+      );
     }
     final resolvedName = name.trim().isNotEmpty
         ? name.trim()
@@ -369,7 +384,10 @@ class AuthController extends StateNotifier<AuthState> {
     String? phone,
   }) async {
     if (!state.hasToken) {
-      throw const ApiException('Sign in to update your profile.');
+      throw ApiException(
+        'Sign in to update your profile.',
+        localized: (l10n) => l10n.signInToUpdateProfile,
+      );
     }
     state = state.copyWith(busy: true);
     try {
@@ -398,12 +416,18 @@ class AuthController extends StateNotifier<AuthState> {
     required String newPassword,
   }) async {
     if (!isFirebaseReady) {
-      throw const ApiException('Firebase is not initialized.');
+      throw ApiException(
+        'Firebase is not initialized.',
+        localized: (l10n) => l10n.errorSignInMethodDisabled,
+      );
     }
     final user = FirebaseAuth.instance.currentUser;
     final email = user?.email ?? state.user.email;
     if (user == null || email.isEmpty) {
-      throw const ApiException('Sign in to change your password.');
+      throw ApiException(
+        'Sign in to change your password.',
+        localized: (l10n) => l10n.signInToChangePassword,
+      );
     }
     state = state.copyWith(busy: true);
     try {
@@ -529,7 +553,7 @@ final sessionStoreProvider = Provider<SessionStore>((ref) => SessionStore());
 final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(
     session: ref.watch(sessionStoreProvider),
-    langCode: () => ref.read(localeProvider).code,
+    langCode: () => ref.read(localeProvider).apiCode,
   );
 });
 

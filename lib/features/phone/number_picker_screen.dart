@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../data/providers.dart';
+import '../../l10n/app_localizations.dart';
 
 class NumberPickerScreen extends ConsumerStatefulWidget {
   const NumberPickerScreen({super.key});
@@ -17,13 +18,15 @@ class NumberPickerScreen extends ConsumerStatefulWidget {
 
 class _NumberPickerScreenState extends ConsumerState<NumberPickerScreen> {
   String? _selected;
-  String _countryFilter = 'All';
+  /// Country code, or null for all countries.
+  String? _countryFilter;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final numbers = ref.watch(availableNumbersProvider);
-    final countries = ['All', ...{for (final n in numbers) n.countryCode}];
-    final filtered = _countryFilter == 'All'
+    final countries = <String?>[null, ...{for (final n in numbers) n.countryCode}];
+    final filtered = _countryFilter == null
         ? numbers
         : numbers.where((n) => n.countryCode == _countryFilter).toList();
     final selected =
@@ -31,7 +34,7 @@ class _NumberPickerScreenState extends ConsumerState<NumberPickerScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Choose a number')),
+      appBar: AppBar(title: Text(l10n.chooseNumber)),
       body: Column(
         children: [
           SizedBox(
@@ -45,7 +48,7 @@ class _NumberPickerScreenState extends ConsumerState<NumberPickerScreen> {
                 final c = countries[i];
                 final selected = c == _countryFilter;
                 return ChoiceChip(
-                  label: Text(c),
+                  label: Text(c ?? l10n.seeAll),
                   selected: selected,
                   onSelected: (_) => setState(() {
                     _countryFilter = c;
@@ -85,9 +88,9 @@ class _NumberPickerScreenState extends ConsumerState<NumberPickerScreen> {
                       Formatters.phonePretty(n.number),
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: Text(n.countryName),
+                    subtitle: Text(l10n.placeName(n.countryName)),
                     trailing: Text(
-                      '${Formatters.money(n.monthlyPrice)}/mo',
+                      l10n.perMonth(Formatters.money(n.monthlyPrice)),
                       style: AppTheme.priceStyle(context, fontSize: 14),
                     ),
                   ),
@@ -99,8 +102,8 @@ class _NumberPickerScreenState extends ConsumerState<NumberPickerScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: PrimaryButton(
               label: selected == null
-                  ? 'Select a number'
-                  : 'Get number · ${Formatters.money(selected.monthlyPrice)}/mo',
+                  ? l10n.selectNumber
+                  : '${l10n.getNumber} · ${l10n.perMonth(Formatters.money(selected.monthlyPrice))}',
               onPressed: selected == null
                   ? null
                   : () {
@@ -108,7 +111,9 @@ class _NumberPickerScreenState extends ConsumerState<NumberPickerScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            'Number ${Formatters.phonePretty(selected.number)} activated',
+                            l10n.numberActivated(
+                              Formatters.phonePretty(selected.number),
+                            ),
                           ),
                         ),
                       );

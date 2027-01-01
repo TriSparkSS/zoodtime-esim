@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/providers.dart';
+import '../../l10n/app_localizations.dart';
 
 class CallSettingsScreen extends ConsumerStatefulWidget {
   const CallSettingsScreen({super.key});
@@ -30,18 +31,19 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final forwarding = ref.watch(callForwardingEnabledProvider);
     final privateId = ref.watch(showPrivateCallerIdProvider);
     final number = ref.watch(voipNumberProvider);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Call settings')),
+      appBar: AppBar(title: Text(l10n.callSettings)),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            'Call Forwarding',
+            l10n.callForwarding,
             style: Theme.of(context)
                 .textTheme
                 .titleMedium
@@ -49,8 +51,8 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
           ),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Forward incoming calls'),
-            subtitle: const Text('Route calls to another number'),
+            title: Text(l10n.forwardIncomingCalls),
+            subtitle: Text(l10n.forwardIncomingHint),
             value: forwarding,
             activeThumbColor: AppColors.accent,
             onChanged: (v) =>
@@ -59,8 +61,8 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
           if (forwarding)
             TextField(
               controller: _forwardController,
-              decoration: const InputDecoration(
-                labelText: 'Destination number',
+              decoration: InputDecoration(
+                labelText: l10n.destinationNumber,
                 hintText: '+1 415 555 0100',
               ),
               keyboardType: TextInputType.phone,
@@ -69,7 +71,7 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
             ),
           const SizedBox(height: 28),
           Text(
-            'Caller ID',
+            l10n.callerId,
             style: Theme.of(context)
                 .textTheme
                 .titleMedium
@@ -80,8 +82,8 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
             contentPadding: EdgeInsets.zero,
             title: Text(
               number == null
-                  ? 'Show my eSIMo number'
-                  : 'Show ${number.number}',
+                  ? l10n.showMyNumber
+                  : l10n.showNumber(number.number),
             ),
             leading: Icon(
               privateId ? Icons.radio_button_off : Icons.radio_button_checked,
@@ -92,7 +94,7 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Show as private'),
+            title: Text(l10n.showAsPrivate),
             leading: Icon(
               privateId ? Icons.radio_button_checked : Icons.radio_button_off,
               color: AppColors.accent,

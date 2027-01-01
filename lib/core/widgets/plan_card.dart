@@ -143,6 +143,7 @@ class _StandardPlanCard extends StatelessWidget {
                       ),
                       Text(
                         '${Formatters.money(perGb)}/GB',
+                        textDirection: TextDirection.ltr,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -241,7 +242,7 @@ class _BluePlanCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    Formatters.days(plan.validityDays),
+                    AppLocalizations.of(context).days(plan.validityDays),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
@@ -271,6 +272,7 @@ class _BluePlanCard extends StatelessWidget {
                         ),
                         child: Text(
                           '${Formatters.money(perGb)}/GB',
+                          textDirection: TextDirection.ltr,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 11,

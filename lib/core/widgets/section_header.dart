@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
     required this.title,
-    this.actionLabel = 'See all',
+    this.actionLabel,
     this.onAction,
   });
 
   final String title;
-  final String actionLabel;
+  
+  /// Defaults to "See all" in the app language.
+  final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
@@ -36,7 +39,7 @@ class SectionHeader extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
               child: Text(
-                actionLabel,
+                actionLabel ?? AppLocalizations.of(context).seeAll,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),

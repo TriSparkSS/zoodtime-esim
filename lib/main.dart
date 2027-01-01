@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'app.dart';
+import 'data/session_store.dart';
 import 'firebase_options.dart';
+import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,5 +20,13 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
   );
-  runApp(const ProviderScope(child: EsimApp()));
+  final savedLanguage = AppLanguage.fromCode(
+    await SessionStore().readLanguage() ?? AppLanguage.en.code,
+  );
+  runApp(
+    ProviderScope(
+      overrides: [localeProvider.overrideWith((ref) => savedLanguage)],
+      child: const EsimApp(),
+    ),
+  );
 }

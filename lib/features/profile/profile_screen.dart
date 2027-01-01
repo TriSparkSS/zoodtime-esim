@@ -80,6 +80,7 @@ class ProfileScreen extends ConsumerWidget {
     );
     if (selected != null) {
       ref.read(localeProvider.notifier).state = selected;
+      await ref.read(sessionStoreProvider).saveLanguage(selected.code);
     }
   }
 
@@ -192,13 +193,13 @@ class ProfileScreen extends ConsumerWidget {
                     icon: Icons.info_outline_rounded,
                     colors: _slate,
                     title: l10n.privacyPolicy,
-                    onTap: () => openAppLink(AppLinks.privacy),
+                    onTap: () => openAppLink(AppLinks.privacy(language.apiCode)),
                   ),
                   _ProfileRow(
                     icon: Icons.info_outline_rounded,
                     colors: _slate,
                     title: l10n.termsAndConditions,
-                    onTap: () => openAppLink(AppLinks.terms),
+                    onTap: () => openAppLink(AppLinks.terms(language.apiCode)),
                   ),
                 ],
               ),
@@ -222,7 +223,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               Text(
-                'Ver. 1.0.0',
+                l10n.appVersion('1.0.0'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Theme.of(context).hintColor,
@@ -466,7 +467,7 @@ class _ProfileRow extends StatelessWidget {
             ),
             if (trailing != null)
               Container(
-                constraints: const BoxConstraints(maxWidth: 140),
+                constraints: BoxConstraints(maxWidth: trailingPill ? 140 : 110),
                 margin: const EdgeInsetsDirectional.only(start: 8),
                 padding: trailingPill
                     ? const EdgeInsets.symmetric(horizontal: 12, vertical: 7)

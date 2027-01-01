@@ -77,7 +77,7 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
   Widget build(BuildContext context) {
     final esims = ref.watch(ownedEsimsProvider);
     final esim = esims.where((e) => e.id == widget.esimId).firstOrNull;
-    final l10n = AppLocalizations(resolveOrderLanguage(esim?.locale));
+    final l10n = AppLocalizations.of(context);
     final lpa = esim?.activationCode ?? '';
     final activation = lpa.isNotEmpty
         ? lpa
@@ -92,8 +92,16 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
     return Scaffold(
       backgroundColor: _page,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: CustomScrollView(
+          // Moves only when the content really doesn't fit the screen.
+          physics: const ClampingScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
@@ -120,15 +128,7 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
-            const Center(
-              child: Image(
-                image: AssetImage('assets/images/app_logo.png'),
-                width: 72,
-                height: 72,
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             if (showDirect) ...[
               Text(
                 l10n.installEsimDirectHint,
@@ -190,35 +190,45 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
                 ),
               ),
             ] else ...[
-            DecoratedBox(
+            // The QR code takes the height the rest leaves free, so the whole
+            // page fits the screen.
+            Expanded(child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: _grad,
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Container(
                 margin: const EdgeInsets.all(3),
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(22),
                 ),
                 child: Column(
                   children: [
-                    Container(
-                      width: 210,
-                      height: 210,
-                      color: Colors.white,
-                      child: esim != null && esim.qrCodeUrl.isNotEmpty
-                          ? Image.network(
-                              esim.qrCodeUrl,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => CustomPaint(
-                                painter: _MockQrPainter(),
-                              ),
-                            )
-                          : CustomPaint(painter: _MockQrPainter()),
+                    Expanded(
+                      child: SizedBox(
+                        height: 130,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxHeight: 230),
+                            child: AspectRatio(
+                              aspectRatio: 1,
+                              child: esim != null && esim.qrCodeUrl.isNotEmpty
+                                  ? Image.network(
+                                      esim.qrCodeUrl,
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (_, _, _) => CustomPaint(
+                                        painter: _MockQrPainter(),
+                                      ),
+                                    )
+                                  : CustomPaint(painter: _MockQrPainter()),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
                     Text(
                       l10n.scanWithDeviceCamera,
                       textAlign: TextAlign.center,
@@ -228,21 +238,21 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
                         color: _navy,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 2),
                     Text(
                       l10n.scanQrPath,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: 12.5,
-                        height: 1.5,
+                        fontSize: 12,
+                        height: 1.35,
                         color: _muted,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
+            )),
+            const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -256,7 +266,7 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
                         setState(() => _manualExpanded = !_manualExpanded),
                     borderRadius: BorderRadius.circular(20),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                      padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
                       child: Row(
                         children: [
                           const Icon(Icons.list_alt_rounded, color: _navy),
@@ -283,7 +293,7 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
                   ),
                   if (_manualExpanded)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
                       child: Column(
                         children: [
                           _Step(n: 1, text: l10n.manualStep1),
@@ -307,9 +317,9 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               decoration: BoxDecoration(
                 color: const Color(0xFFFEF3E2),
                 borderRadius: BorderRadius.circular(16),
@@ -327,8 +337,8 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
                     child: Text(
                       l10n.installWarning,
                       style: const TextStyle(
-                        fontSize: 12.5,
-                        height: 1.55,
+                        fontSize: 12,
+                        height: 1.4,
                         color: Color(0xFF92570A),
                       ),
                     ),
@@ -336,9 +346,9 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 10),
             SizedBox(
-              height: 54,
+              height: 48,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: _grad,
@@ -373,9 +383,9 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
               ),
             ),
             ],
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             SizedBox(
-              height: 54,
+              height: 46,
               child: OutlinedButton(
                 onPressed: () => context.go('/esims'),
                 style: OutlinedButton.styleFrom(
@@ -391,6 +401,10 @@ class _EsimInstallScreenState extends ConsumerState<EsimInstallScreen> {
                   ),
                 ),
                 child: Text(l10n.doThisLater),
+              ),
+            ),
+          ],
+                ),
               ),
             ),
           ],
@@ -432,7 +446,7 @@ class _Step extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 7),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -444,8 +458,8 @@ class _Step extends StatelessWidget {
               child: Text(
                 text,
                 style: const TextStyle(
-                  fontSize: 13.5,
-                  height: 1.5,
+                  fontSize: 13,
+                  height: 1.35,
                   color: Color(0xFF0B1E3D),
                 ),
               ),
@@ -473,59 +487,60 @@ class _CopyStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 7),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _Badge(n: n),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2, bottom: 6),
-                  child: Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      height: 1.5,
-                      color: Color(0xFF0B1E3D),
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(10, 9, 6, 9),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF5F8FC),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          value,
+            child: Container(
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 3, 0, 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F8FC),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
                           style: const TextStyle(
-                            fontSize: 11.5,
-                            height: 1.4,
+                            fontSize: 12,
+                            height: 1.35,
+                            color: Color(0xFF0B1E3D),
+                          ),
+                        ),
+                        Text(
+                          value,
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            height: 1.3,
                             fontFamily: 'monospace',
                             color: Color(0xFF0B1E3D),
                           ),
                         ),
-                      ),
-                      IconButton(
-                        onPressed: onCopy,
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(
-                          Icons.copy_rounded,
-                          size: 16,
-                          color: Color(0xFF064ADD),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  IconButton(
+                    onPressed: onCopy,
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 36,
+                    ),
+                    icon: const Icon(
+                      Icons.copy_rounded,
+                      size: 16,
+                      color: Color(0xFF064ADD),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

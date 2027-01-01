@@ -1,16 +1,22 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/app_links.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../data/firebase_auth_support.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+
+const _cardMuted = Color(0xFF3B6378);
+const _cardLine = Color(0x803B6378);
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -67,7 +73,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     if (!_emailReady) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(l10n.emailLabel)));
+      ).showSnackBar(SnackBar(content: Text(l10n.errorInvalidEmail)));
       return;
     }
     setState(() => _busy = true);
@@ -82,12 +88,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.displayMessage)));
+      ).showSnackBar(SnackBar(content: Text(e.messageFor(AppLocalizations.of(context)))));
     } catch (e) {
+      debugPrint('AUTH ERROR: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).somethingWentWrong)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -123,12 +130,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.displayMessage)));
+      ).showSnackBar(SnackBar(content: Text(e.messageFor(AppLocalizations.of(context)))));
     } catch (e) {
+      debugPrint('AUTH ERROR: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).somethingWentWrong)));
     } finally {
       _resumeUnlock?.cancel();
       if (mounted) setState(() => _busy = false);
@@ -139,7 +147,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final lastUsed = ref.watch(authStateProvider).lastProvider;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -171,7 +179,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
             ),
             SafeArea(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + bottomInset),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                 children: [
                   Align(
                     alignment: Alignment.topCenter,
@@ -211,16 +219,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                       ),
                     ),
                   ),
-                  SizedBox(height: MediaQuery.sizeOf(context).height * 0.24),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOut,
+                    height: keyboardOpen
+                        ? 16
+                        : MediaQuery.sizeOf(context).height * 0.24,
+                  ),
                   Text(
                     l10n.welcomeToApp,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 24,
+                    style: AppTheme.boldStyle(
+                      fontSize: 26,
                       height: 1.15,
-                      shadows: [
+                      color: Colors.white,
+                    ).copyWith(
+                      shadows: const [
                         Shadow(
                           color: Color(0x33000000),
                           blurRadius: 8,
@@ -229,112 +243,111 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  _SocialButton(
-                    label: l10n.continueWithGoogle,
-                    lastUsedLabel: l10n.lastUsed,
-                    isLastUsed: lastUsed == 'google',
-                    enabled: !_busy,
-                    onPressed: _google,
-                    leading: SvgPicture.asset(
-                      'assets/icons/google_logo.svg',
-                      width: 18,
-                      height: 18,
-                    ),
-                  ),
-                  if (isAppleLoginAvailable) ...[
-                    const SizedBox(height: 8),
-                    _SocialButton(
-                      label: l10n.continueWithApple,
-                      lastUsedLabel: l10n.lastUsed,
-                      isLastUsed: lastUsed == 'apple',
-                      enabled: !_busy,
-                      onPressed: _apple,
-                      leading: const _BrandMark(
-                        background: Colors.black,
-                        child: Icon(Icons.apple, color: Colors.white, size: 16),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  _SocialButton(
-                    label: l10n.continueWithFacebook,
-                    lastUsedLabel: l10n.lastUsed,
-                    isLastUsed: lastUsed == 'facebook',
-                    enabled: !_busy,
-                    onPressed: _facebook,
-                    leading: const _BrandMark(
-                      background: Color(0xFF1877F2),
-                      child: Text(
-                        'f',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                          height: 1,
+                  const SizedBox(height: 18),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+                    decoration: BoxDecoration(
+                      color: const Color(0xEB97E0FF),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: const Color(0x80D6F5FF)),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x260A6FB8),
+                          blurRadius: 24,
+                          offset: Offset(0, 8),
                         ),
-                      ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Divider(
-                          color: Colors.white.withValues(alpha: 0.7),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          l10n.orDivider,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SocialButton(
+                          label: l10n.continueWithGoogle,
+                          isLastUsed: lastUsed == 'google',
+                          enabled: !_busy,
+                          onPressed: _google,
+                          leading: SvgPicture.asset(
+                            'assets/icons/google_logo.svg',
+                            width: 21,
+                            height: 21,
                           ),
                         ),
-                      ),
-                      Expanded(
-                        child: Divider(
-                          color: Colors.white.withValues(alpha: 0.7),
+                        if (isAppleLoginAvailable) ...[
+                          const SizedBox(height: 16),
+                          _SocialButton(
+                            label: l10n.continueWithApple,
+                            isLastUsed: lastUsed == 'apple',
+                            enabled: !_busy,
+                            onPressed: _apple,
+                            leading: const Icon(
+                              Icons.apple,
+                              color: Colors.black,
+                              size: 25,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        _SocialButton(
+                          label: l10n.continueWithFacebook,
+                          isLastUsed: lastUsed == 'facebook',
+                          enabled: !_busy,
+                          onPressed: _facebook,
+                          leading: Text(
+                            'f',
+                            style: AppTheme.boldStyle(
+                              fontSize: 27,
+                              height: 1,
+                              color: const Color(0xFF1877F2),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _AuthField(
-                    controller: _email,
-                    hint: l10n.emailLabel,
-                    keyboardType: TextInputType.emailAddress,
-                    icon: Icons.mail_outline_rounded,
-                  ),
-                  const SizedBox(height: 8),
-                  _AuthField(
-                    controller: _referral,
-                    hint: l10n.referralCodeOptional,
-                    textCapitalization: TextCapitalization.characters,
-                    icon: Icons.card_giftcard_outlined,
-                  ),
-                  if (_emailReady) ...[
-                    const SizedBox(height: 12),
-                    _EmailMotionButton(
-                      label: l10n.continueWithEmail,
-                      lastUsedLabel: l10n.lastUsed,
-                      isLastUsed:
-                          lastUsed == 'email' || lastUsed == 'Email/Password',
-                      busy: _busy,
-                      onPressed: _submitEmail,
-                    ),
-                  ],
-                  const SizedBox(height: 14),
-                  Text(
-                    l10n.authTerms,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppColors.lightText.withValues(alpha: 0.62),
-                      fontSize: 11,
-                      height: 1.35,
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            const Expanded(child: Divider(color: _cardLine)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              child: Text(
+                                l10n.orDivider,
+                                style: const TextStyle(
+                                  color: _cardMuted,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                            const Expanded(child: Divider(color: _cardLine)),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        _WithLastUsed(
+                          show: lastUsed == 'email' ||
+                              lastUsed == 'Email/Password',
+                          child: _AuthField(
+                            controller: _email,
+                            hint: l10n.emailLabel,
+                            keyboardType: TextInputType.emailAddress,
+                            icon: Icons.mail_outline_rounded,
+                            onSubmitted: _busy ? null : _submitEmail,
+                            trailing: _SendButton(
+                              label: l10n.continueWithEmail,
+                              busy: _busy,
+                              onPressed: _emailReady ? _submitEmail : null,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        _AuthField(
+                          controller: _referral,
+                          hint: l10n.referralCodeOptional,
+                          textCapitalization: TextCapitalization.characters,
+                          icon: Icons.card_giftcard_outlined,
+                        ),
+                        const SizedBox(height: 14),
+                        const _TermsText(),
+                      ],
                     ),
                   ),
                 ],
@@ -347,300 +360,90 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   }
 }
 
-class _EmailMotionButton extends StatefulWidget {
-  const _EmailMotionButton({
+/// Round arrow inside the email field that sends the code.
+class _SendButton extends StatelessWidget {
+  const _SendButton({
     required this.label,
-    required this.lastUsedLabel,
+    required this.busy,
     required this.onPressed,
-    this.isLastUsed = false,
-    this.busy = false,
   });
 
   final String label;
-  final String lastUsedLabel;
-  final VoidCallback onPressed;
-  final bool isLastUsed;
   final bool busy;
 
-  @override
-  State<_EmailMotionButton> createState() => _EmailMotionButtonState();
-}
-
-class _EmailMotionButtonState extends State<_EmailMotionButton>
-    with TickerProviderStateMixin {
-  late final AnimationController _flow;
-  late final AnimationController _pulse;
-
-  @override
-  void initState() {
-    super.initState();
-    _flow = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2800),
-    )..repeat();
-    _pulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _flow.dispose();
-    _pulse.dispose();
-    super.dispose();
-  }
+  /// Null until the email looks complete.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.86, end: 1),
-      duration: const Duration(milliseconds: 520),
-      curve: Curves.easeOutBack,
-      builder: (context, appear, child) {
-        return Opacity(
-          opacity: appear.clamp(0.0, 1.0),
-          child: Transform.scale(scale: appear, child: child),
-        );
-      },
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_flow, _pulse]),
-        builder: (context, _) {
-          final t = _flow.value;
-          final glow = 0.28 + (_pulse.value * 0.42);
-          final shift = (t * 2) - 0.5;
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                height: 50,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF3BA9E8).withValues(alpha: glow),
-                      blurRadius: 22,
-                      spreadRadius: 1,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: const Color(
-                        0xFFFFD54A,
-                      ).withValues(alpha: glow * 0.55),
-                      blurRadius: 16,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: widget.busy ? null : widget.onPressed,
-                    borderRadius: BorderRadius.circular(999),
-                    child: Ink(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        gradient: LinearGradient(
-                          begin: Alignment(-1.4 + shift, -1),
-                          end: Alignment(0.6 + shift, 1),
-                          colors: const [
-                            Color(0xFF1E88E5),
-                            Color(0xFF42A5F5),
-                            Color(0xFF7C4DFF),
-                            Color(0xFFFF8A65),
-                            Color(0xFFFFD54A),
-                            Color(0xFF26C6DA),
-                            Color(0xFF1E88E5),
-                          ],
-                        ),
-                      ),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Align(
-                            alignment: Alignment(-1.6 + (t * 3.2), 0),
-                            child: Container(
-                              width: 70,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0),
-                                    Colors.white.withValues(alpha: 0.38),
-                                    Colors.white.withValues(alpha: 0),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: widget.busy
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Row(
-                                    children: [
-                                      Container(
-                                        width: 24,
-                                        height: 24,
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.22,
-                                          ),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.mail_rounded,
-                                          color: Colors.white,
-                                          size: 14,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          widget.label,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 14,
-                                            letterSpacing: 0.2,
-                                          ),
-                                        ),
-                                      ),
-                                      Transform.translate(
-                                        offset: Offset(_pulse.value * 5 - 2, 0),
-                                        child: const Icon(
-                                          Icons.arrow_forward_rounded,
-                                          color: Colors.white,
-                                          size: 18,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                          ),
-                        ],
-                      ),
-                    ),
+    final ready = onPressed != null;
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 180),
+        opacity: ready || busy ? 1 : 0.35,
+        child: IconButton(
+          tooltip: label,
+          onPressed: busy ? null : onPressed,
+          style: IconButton.styleFrom(
+            fixedSize: const Size.square(42),
+            minimumSize: const Size.square(42),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            backgroundColor: const Color(0xFF14181C),
+            disabledBackgroundColor: const Color(0xFF14181C),
+          ),
+          icon: busy
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: Colors.white,
                   ),
+                )
+              : const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Colors.white,
+                  size: 24,
                 ),
-              ),
-              if (widget.isLastUsed)
-                Positioned(
-                  top: -10,
-                  right: 18,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.accent,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      widget.lastUsedLabel,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.lightText,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
+        ),
       ),
     );
   }
 }
 
-class _SocialButton extends StatelessWidget {
-  const _SocialButton({
-    required this.label,
-    required this.leading,
-    required this.onPressed,
-    required this.lastUsedLabel,
-    this.isLastUsed = false,
-    this.enabled = true,
-  });
+/// Puts the yellow "Last used" label on the corner of a login option.
+class _WithLastUsed extends StatelessWidget {
+  const _WithLastUsed({required this.show, required this.child});
 
-  final String label;
-  final Widget leading;
-  final VoidCallback onPressed;
-  final String lastUsedLabel;
-  final bool isLastUsed;
-  final bool enabled;
+  final bool show;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(999),
-          elevation: 0,
-          shadowColor: Colors.black12,
-          child: InkWell(
-            onTap: enabled ? onPressed : null,
-            borderRadius: BorderRadius.circular(999),
-            child: Container(
-              height: 46,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
+        child,
+        if (show)
+          PositionedDirectional(
+            top: -11,
+            end: 22,
+            child: IgnorePointer(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFD21A),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  AppLocalizations.of(context).lastUsed,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.lightText,
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  leading,
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                        color: AppColors.lightText,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (isLastUsed)
-          Positioned(
-            top: -8,
-            right: 14,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: AppColors.accent,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                lastUsedLabel,
-                style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.lightText,
                 ),
               ),
             ),
@@ -650,20 +453,58 @@ class _SocialButton extends StatelessWidget {
   }
 }
 
-class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.child, required this.background});
+class _SocialButton extends StatelessWidget {
+  const _SocialButton({
+    required this.label,
+    required this.leading,
+    required this.onPressed,
+    this.isLastUsed = false,
+    this.enabled = true,
+  });
 
-  final Widget child;
-  final Color background;
+  final String label;
+  final Widget leading;
+  final VoidCallback onPressed;
+  final bool isLastUsed;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-      child: child,
+    return _WithLastUsed(
+      show: isLastUsed,
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          onTap: enabled ? onPressed : null,
+          borderRadius: BorderRadius.circular(999),
+          child: SizedBox(
+            height: 48,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(width: 26, child: Center(child: leading)),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.boldStyle(
+                        fontSize: 15,
+                        weight: FontWeight.w600,
+                        color: AppColors.lightText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -675,6 +516,8 @@ class _AuthField extends StatelessWidget {
     required this.icon,
     this.keyboardType,
     this.textCapitalization = TextCapitalization.none,
+    this.trailing,
+    this.onSubmitted,
   });
 
   final TextEditingController controller;
@@ -682,41 +525,104 @@ class _AuthField extends StatelessWidget {
   final IconData icon;
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
+  final Widget? trailing;
+  final VoidCallback? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(999),
+      borderSide: BorderSide(color: color, width: 1.2),
+    );
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
       textCapitalization: textCapitalization,
+      onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
       style: const TextStyle(
         fontWeight: FontWeight.w600,
-        fontSize: 14,
+        fontSize: 15,
         color: AppColors.lightText,
       ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 14),
+        hintStyle: const TextStyle(fontSize: 14, color: _cardMuted),
         filled: true,
-        fillColor: Colors.white,
-        prefixIcon: Icon(icon, color: AppColors.lightMuted, size: 18),
+        fillColor: Colors.white.withValues(alpha: 0.28),
+        prefixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 6),
+          child: Icon(icon, color: _cardMuted, size: 22),
+        ),
+        suffixIcon: trailing,
+        suffixIconConstraints: const BoxConstraints(),
+        constraints: const BoxConstraints(minHeight: 50),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
-          vertical: 12,
+          vertical: 14,
         ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(999),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(999),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(999),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
-        ),
+        border: border(_cardLine),
+        enabledBorder: border(_cardLine),
+        focusedBorder: border(_cardMuted),
       ),
+    );
+  }
+}
+
+/// The consent sentence, with the two documents as links.
+class _TermsText extends ConsumerStatefulWidget {
+  const _TermsText();
+
+  @override
+  ConsumerState<_TermsText> createState() => _TermsTextState();
+}
+
+class _TermsTextState extends ConsumerState<_TermsText> {
+  late final _terms = TapGestureRecognizer()
+    ..onTap = () =>
+        openAppLink(AppLinks.terms(ref.read(localeProvider).apiCode));
+  late final _privacy = TapGestureRecognizer()
+    ..onTap = () =>
+        openAppLink(AppLinks.privacy(ref.read(localeProvider).apiCode));
+
+  @override
+  void dispose() {
+    _terms.dispose();
+    _privacy.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = l10n.authTerms;
+    final links = {
+      l10n.authTermsLink: _terms,
+      l10n.authPrivacyLink: _privacy,
+    };
+    final spans = <InlineSpan>[];
+    var from = 0;
+    for (final MapEntry(key: link, value: recognizer) in links.entries) {
+      final at = text.indexOf(link, from);
+      if (at < 0) continue;
+      spans
+        ..add(TextSpan(text: text.substring(from, at)))
+        ..add(
+          TextSpan(
+            text: link,
+            recognizer: recognizer,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              decoration: TextDecoration.underline,
+            ),
+          ),
+        );
+      from = at + link.length;
+    }
+    spans.add(TextSpan(text: text.substring(from)));
+    return Text.rich(
+      TextSpan(children: spans),
+      textAlign: TextAlign.center,
+      style: const TextStyle(color: _cardMuted, fontSize: 12.5, height: 1.4),
     );
   }
 }

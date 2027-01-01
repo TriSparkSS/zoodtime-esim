@@ -126,7 +126,7 @@ class _TransactionTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t.title,
+                  AppLocalizations.of(context).transactionTitle(t.title),
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
@@ -135,7 +135,7 @@ class _TransactionTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  Formatters.dateTime(t.timestamp),
+                  AppLocalizations.of(context).dateTime(t.timestamp),
                   style: TextStyle(
                     fontSize: 13,
                     color: isDark
@@ -149,6 +149,7 @@ class _TransactionTile extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             '${t.isCredit ? '+' : '-'}${Formatters.money(t.amount)}',
+            textDirection: TextDirection.ltr,
             style: AppTheme.priceStyle(context, fontSize: 17, color: color),
           ),
         ],

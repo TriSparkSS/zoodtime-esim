@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../models/owned_esim.dart';
 import '../theme/app_colors.dart';
 import 'glass.dart';
 
@@ -17,27 +18,17 @@ class PillTag extends StatelessWidget {
   final Color? backgroundColor;
   final IconData? icon;
 
-  factory PillTag.status(String status) {
-    switch (status.toLowerCase()) {
-      case 'active':
-        return PillTag(
-          label: 'Active',
-          color: AppColors.success,
-          backgroundColor: AppColors.success.withValues(alpha: 0.18),
-        );
-      case 'expired':
-        return PillTag(
-          label: 'Expired',
-          color: AppColors.error,
-          backgroundColor: AppColors.error.withValues(alpha: 0.18),
-        );
-      default:
-        return PillTag(
-          label: status,
-          color: AppColors.warning,
-          backgroundColor: AppColors.warning.withValues(alpha: 0.18),
-        );
-    }
+  factory PillTag.status(EsimStatus status, {required String label}) {
+    final color = switch (status) {
+      EsimStatus.active => AppColors.success,
+      EsimStatus.expired => AppColors.error,
+      EsimStatus.inactive => AppColors.warning,
+    };
+    return PillTag(
+      label: label,
+      color: color,
+      backgroundColor: color.withValues(alpha: 0.18),
+    );
   }
 
   factory PillTag.accent(String label) {

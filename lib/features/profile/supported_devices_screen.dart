@@ -6,12 +6,12 @@ import '../../core/widgets/glass.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Common models only. Availability can differ by country and carrier version.
-const _devices = <(String, List<String>)>[
+List<(String, List<String>)> _devices(AppLocalizations l10n) => [
   (
     'Apple iPhone',
     [
       'iPhone XR, XS, XS Max',
-      'iPhone 11, 12, 13, 14, 15, 16, 17 series and newer',
+      l10n.deviceSeriesAndNewer('iPhone 11, 12, 13, 14, 15, 16, 17'),
       'iPhone Air',
       'iPhone SE (2020, 2022)',
     ],
@@ -19,34 +19,38 @@ const _devices = <(String, List<String>)>[
   (
     'Apple iPad (Wi-Fi + Cellular)',
     [
-      'iPad Pro 11" (1st gen and newer)',
-      'iPad Pro 12.9" (3rd gen and newer)',
-      'iPad Air (3rd gen and newer)',
-      'iPad (7th gen and newer)',
-      'iPad mini (5th gen and newer)',
+      l10n.deviceSinceGeneration('iPad Pro 11"', 1),
+      l10n.deviceSinceGeneration('iPad Pro 12.9"', 3),
+      l10n.deviceSinceGeneration('iPad Air', 3),
+      l10n.deviceSinceGeneration('iPad', 7),
+      l10n.deviceSinceGeneration('iPad mini', 5),
     ],
   ),
   (
     'Samsung Galaxy',
     [
-      'Galaxy S20, S21, S22, S23, S24, S25 series',
-      'Galaxy Note20 series',
-      'Galaxy Z Flip and Z Fold series',
+      l10n.deviceSeries('Galaxy S20, S21, S22, S23, S24, S25'),
+      l10n.deviceSeries('Galaxy Note20'),
+      l10n.deviceSeries('Galaxy Z Flip, Z Fold'),
       'Galaxy A54, A55',
     ],
   ),
   (
     'Google Pixel',
-    ['Pixel 3a, 4, 5, 6, 7, 8, 9 series and newer', 'Pixel Fold'],
+    [
+      l10n.deviceSeriesAndNewer('Pixel 3a, 4, 5, 6, 7, 8, 9'),
+      'Pixel Fold',
+    ],
   ),
   (
     'Xiaomi',
     ['Xiaomi 12T Pro', 'Xiaomi 13, 13 Pro, 13 Lite', 'Xiaomi 14, 14 Pro'],
   ),
   (
-    'Other',
+    l10n.otherBrands,
     [
-      'Motorola Razr (2019 and newer), Edge 40 series',
+      l10n.deviceSinceYear('Motorola Razr', 2019),
+      l10n.deviceSeries('Motorola Edge 40'),
       'OnePlus 11, 12, 13',
       'Oppo Find X3 Pro, Find X5 Pro',
       'Honor Magic4 Pro, Magic5 Pro',
@@ -87,7 +91,7 @@ class SupportedDevicesScreen extends StatelessWidget {
                 l10n.esimLimitRegion,
               ],
             ),
-            for (final (brand, models) in _devices)
+            for (final (brand, models) in _devices(l10n))
               _Section(title: brand, lines: models),
           ],
         ),

@@ -81,9 +81,3 @@ class OwnedEsim {
     );
   }
 }
-
-class UsagePoint {
-  const UsagePoint({required this.label, required this.gb});
-  final String label;
-  final double gb;
-}

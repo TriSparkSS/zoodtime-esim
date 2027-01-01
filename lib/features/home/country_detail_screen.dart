@@ -94,8 +94,10 @@ class _CountryDetailScreenState extends ConsumerState<CountryDetailScreen> {
             .where((item) => item.id == widget.regionId)
             .firstOrNull;
     final title = widget.packageScope == PlanScope.global
-        ? 'Global'
-        : region?.name ?? country.displayName(l10n.countryName(country.id));
+        ? l10n.global
+        : region != null
+            ? l10n.regionName(region.id)
+            : country.displayName(l10n.countryName(country.id));
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final dataAmounts = _uniqueAmounts(plans);
@@ -136,6 +138,7 @@ class _CountryDetailScreenState extends ConsumerState<CountryDetailScreen> {
                       region: widget.packageScope == PlanScope.regional
                           ? region
                           : null,
+                      isGlobal: widget.packageScope == PlanScope.global,
                       title: title,
                       l10n: l10n,
                     ),
@@ -151,11 +154,11 @@ class _CountryDetailScreenState extends ConsumerState<CountryDetailScreen> {
                       child: Center(child: CircularProgressIndicator()),
                     )
                   else if (plans.isEmpty)
-                    const SliverToBoxAdapter(
+                    SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(24, 48, 24, 24),
+                        padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
                         child: Text(
-                          'No packages available for this destination.',
+                          l10n.noPackages,
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -427,7 +430,7 @@ class _DurationChips extends StatelessWidget {
                 ),
               ),
               child: Text(
-                Formatters.days(day),
+                AppLocalizations.of(context).days(day),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
@@ -448,6 +451,7 @@ class _DetailHeader extends StatelessWidget {
   const _DetailHeader({
     required this.country,
     required this.region,
+    required this.isGlobal,
     required this.title,
     required this.l10n,
   });
@@ -456,13 +460,16 @@ class _DetailHeader extends StatelessWidget {
 
   /// Set for regional plans: shows the region artwork instead of a photo.
   final RegionDestination? region;
+
+  /// Set for global plans: shows the globe instead of a photo.
+  final bool isGlobal;
   final String title;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
     final region = this.region;
-    final onArtwork = region != null;
+    final onArtwork = region != null || isGlobal;
     return SizedBox(
       height: 260,
       child: Stack(
@@ -470,7 +477,21 @@ class _DetailHeader extends StatelessWidget {
         children: [
           if (region != null)
             RegionArtwork(region: region)
-          else ...[
+          else if (isGlobal) ...[
+            const ColoredBox(color: Color(0xFFFFEFC8)),
+            const GlobalArtwork(),
+            // Keeps the dark labels readable on the dark side of the globe.
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00FFEFC8), Color(0xE6FFEFC8)],
+                  stops: [0.5, 0.82],
+                ),
+              ),
+            ),
+          ] else ...[
             CountryCoverImage(
               countryId: country.id,
               imageUrl: country.imageUrl,

@@ -7,6 +7,7 @@ class SessionStore {
   static const _tokenKey = 'auth_token';
   static const _deviceKey = 'device_id';
   static const _lastProviderKey = 'last_auth_provider';
+  static const _languageKey = 'app_language';
   static const _shareFabXKey = 'share_fab_x';
   static const _shareFabYKey = 'share_fab_y';
 
@@ -29,6 +30,21 @@ class SessionStore {
   Future<void> clearToken() async {
     try {
       await (await _prefs).remove(_tokenKey);
+    } catch (_) {}
+  }
+
+  /// Code of the chosen app language, or null if none was chosen yet.
+  Future<String?> readLanguage() async {
+    try {
+      return (await _prefs).getString(_languageKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveLanguage(String code) async {
+    try {
+      await (await _prefs).setString(_languageKey, code);
     } catch (_) {}
   }
 
