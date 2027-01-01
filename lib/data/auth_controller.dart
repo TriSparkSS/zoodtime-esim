@@ -86,12 +86,14 @@ class AuthController extends StateNotifier<AuthState> {
             promoUsed: await _session.isPromoUsed(user.email),
           );
           return;
-        } catch (_) {
+        } catch (e) {
+          // Only a rejected token ends the session, not a bad connection.
+          if (e is! ApiException || e.statusCode != 401) return;
           await _session.clearToken();
         }
       }
       if (await _restoreFromFirebase(lastProvider)) return;
-      state = state.copyWith(isReady: true, lastProvider: lastProvider);
+      state = AuthState(isReady: true, lastProvider: lastProvider);
     } catch (_) {
       state = const AuthState(isReady: true);
     }
@@ -133,97 +135,37 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> loginWithEmailOtp({
+  Future<void> sendEmailOtp(String email) => _api.sendEmailOtp(email.trim());
+
+  /// Signs in with the code sent by [sendEmailOtp]. Returns whether the server
+  /// created a new account.
+  Future<bool> loginWithEmailOtp({
     required String email,
+    required String code,
     String name = '',
     String referralCode = '',
   }) async {
-    final resolvedName = name.trim().isEmpty
-        ? email.split('@').first
-        : name.trim();
-    final password = firebaseOtpPassword(email);
+    final trimmedEmail = email.trim();
+    final referral = referralCode.trim();
     state = state.copyWith(busy: true);
     try {
-      if (!isFirebaseReady) {
-        await _loginOrRegisterWithApi(
-          email: email,
-          password: password,
-          name: resolvedName,
-          referralCode: referralCode,
-        );
-        await _rememberProvider('email');
-        return;
-      }
-      UserCredential credential;
-      try {
-        credential = await firebaseEmailLogin(email: email, password: password);
-      } on FirebaseAuthException catch (e) {
-        if (e.code != 'user-not-found' &&
-            e.code != 'invalid-credential' &&
-            e.code != 'wrong-password') {
-          throw firebaseApiException(e);
-        }
-        try {
-          credential = await firebaseEmailRegister(
-            name: resolvedName,
-            email: email,
-            password: password,
-          );
-        } on FirebaseAuthException catch (createError) {
-          if (createError.code == 'email-already-in-use') {
-            throw const ApiException(
-              'This email is already registered with a different sign-in method.',
-            );
-          }
-          throw firebaseApiException(createError);
-        }
-      }
-      final user = credential.user;
-      if (user == null) {
-        throw const ApiException('Sign-in did not return a user.');
-      }
-      await _completeSocialLogin(
-        user,
-        provider: 'password',
-        name: resolvedName,
-        referralCode: referralCode,
+      final result = await _api.verifyEmailOtp(
+        email: trimmedEmail,
+        code: code.trim(),
+        name: name.trim().isEmpty ? trimmedEmail.split('@').first : name.trim(),
+        referralCode: referral,
       );
+      // A Firebase session left from another account must not be restored later.
+      await firebaseSignOut();
       await _rememberProvider('email');
-    } on FirebaseAuthException catch (e) {
-      throw firebaseApiException(e);
-    } finally {
-      state = state.copyWith(busy: false);
-    }
-  }
-
-  Future<void> _loginOrRegisterWithApi({
-    required String email,
-    required String password,
-    required String name,
-    String referralCode = '',
-  }) async {
-    try {
-      final result = await _api.login(email: email, password: password);
-      await _applyAuth(result);
-      return;
-    } on ApiException {
-      // First OTP login creates the backend account with the derived password.
-    }
-    try {
-      final result = await _api.register(
-        name: name,
-        email: email,
-        phone: '',
-        password: password,
-        referralCode: referralCode,
-      );
+      // Last, because the router leaves the login screens when this completes.
       await _applyAuth(
         result,
-        usedPromoAtSignup: referralCode.trim().isNotEmpty,
+        usedPromoAtSignup: result.isNewUser && referral.isNotEmpty,
       );
-    } on ApiException {
-      final result = await _api.login(email: email, password: password);
-      await _applyAuth(result);
+      return result.isNewUser;
+    } finally {
+      state = state.copyWith(busy: false);
     }
   }
 
@@ -479,10 +421,13 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> deleteAccount({String currentPassword = ''}) async {
     state = state.copyWith(busy: true);
     try {
-      if (isFirebaseReady) {
-        final user = FirebaseAuth.instance.currentUser;
-        final email = user?.email ?? state.user.email;
-        if (user != null && email.isNotEmpty) {
+      final user = isFirebaseReady ? FirebaseAuth.instance.currentUser : null;
+      if (user == null) {
+        // Email code accounts exist only on the server.
+        await _api.deleteAccount();
+      } else {
+        final email = user.email ?? state.user.email;
+        if (email.isNotEmpty) {
           final password = currentPassword.isNotEmpty
               ? currentPassword
               : (state.lastProvider == 'email'
@@ -500,12 +445,10 @@ class AuthController extends StateNotifier<AuthState> {
           // Firebase delete still proceeds if the backend route is missing.
         }
         try {
-          await user?.delete();
+          await user.delete();
         } on FirebaseAuthException catch (e) {
           throw firebaseApiException(e);
         }
-      } else {
-        await _api.deleteAccount();
       }
       await firebaseSignOut();
       await _session.clearToken();

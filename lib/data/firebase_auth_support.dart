@@ -33,7 +33,8 @@ bool get isEmailPasswordUser {
 
 String firebaseBackendPassword(String uid) => 'ZoodFb_$uid';
 
-/// Stable Firebase password for email OTP accounts. Users never type this.
+/// Firebase password of email accounts created by older app versions. Needed
+/// only to delete such an account.
 String firebaseOtpPassword(String email) {
   final digest = sha256.convert(
     utf8.encode('esimo.email.otp:${email.trim().toLowerCase()}'),

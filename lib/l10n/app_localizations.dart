@@ -251,16 +251,6 @@ class AppLocalizations {
     'ru': 'Новый код отправлен на ваш email',
   });
 
-  String get invalidOtp => _t(const {
-    'en': 'Invalid verification code.',
-    'ru': 'Неверный код подтверждения.',
-  });
-
-  String get otpExpired => _t(const {
-    'en': 'This code has expired. Request a new one.',
-    'ru': 'Срок действия кода истёк. Запросите новый.',
-  });
-
   String get lastUsed => _t(const {'en': 'Last Used', 'ru': 'Недавно'});
 
   String get orDivider => _t(const {'en': 'OR', 'ru': 'ИЛИ'});
@@ -414,19 +404,54 @@ class AppLocalizations {
     'ru': 'Сумма',
   });
 
-  String get testPaymentNote => _t(const {
-    'en': 'Test mode: no real payment is taken.',
-    'ru': 'Тестовый режим: реальная оплата не списывается.',
-  });
-
   String get paymentFailed => _t(const {
     'en': 'Payment failed. Please try again.',
     'ru': 'Оплата не прошла. Попробуйте ещё раз.',
   });
 
-  String get topUpNotCredited => _t(const {
-    'en': 'Your payment went through, but the balance was not updated. Please contact support and do not pay again.',
-    'ru': 'Оплата прошла, но баланс не обновился. Обратитесь в поддержку и не платите повторно.',
+  String get continueToPayment => _t(const {
+    'en': 'Continue to payment',
+    'ru': 'Перейти к оплате',
+  });
+
+  String get preparingPayment => _t(const {
+    'en': 'Preparing your payment…',
+    'ru': 'Подготавливаем оплату…',
+  });
+
+  String get waitingForPayment => _t(const {
+    'en': 'Choose a payment method and pay on the Paysera page. Your balance is updated after the payment is confirmed.',
+    'ru': 'Выберите способ оплаты и оплатите на странице Paysera. Баланс обновится после подтверждения оплаты.',
+  });
+
+  String get openPaymentPage => _t(const {
+    'en': 'Open payment page',
+    'ru': 'Открыть страницу оплаты',
+  });
+
+  String get paymentPageNotOpened => _t(const {
+    'en': 'Could not open the payment page.',
+    'ru': 'Не удалось открыть страницу оплаты.',
+  });
+
+  String get paymentCancelled => _t(const {
+    'en': 'The payment was cancelled. Nothing was added to your balance.',
+    'ru': 'Оплата отменена. Баланс не изменился.',
+  });
+
+  String get signInToAddMoney => _t(const {
+    'en': 'Sign in to add money.',
+    'ru': 'Войдите, чтобы пополнить баланс.',
+  });
+
+  String get done => _t(const {
+    'en': 'Done',
+    'ru': 'Готово',
+  });
+
+  String get tryAgain => _t(const {
+    'en': 'Try again',
+    'ru': 'Попробовать снова',
   });
 
   String get deviceSupportsEsim => _t(const {
@@ -522,9 +547,29 @@ class AppLocalizations {
     'ru': 'Добавить email',
   });
 
-  String get videoGuides => _t(const {
-    'en': 'Video guides',
-    'ru': 'Видеоинструкции',
+  String get instructions => _t(const {
+    'en': 'Instructions',
+    'ru': 'Инструкции',
+  });
+
+  String get noInstructions => _t(const {
+    'en': 'No instructions yet',
+    'ru': 'Инструкций пока нет',
+  });
+
+  String get instructionsNotLoaded => _t(const {
+    'en': 'Could not load the instructions.',
+    'ru': 'Не удалось загрузить инструкции.',
+  });
+
+  String get videoCannotPlay => _t(const {
+    'en': 'This video cannot be played in the app.',
+    'ru': 'Это видео нельзя воспроизвести в приложении.',
+  });
+
+  String get openInYoutube => _t(const {
+    'en': 'Open in YouTube',
+    'ru': 'Открыть в YouTube',
   });
 
   String get helpAndContact => _t(const {
@@ -597,6 +642,26 @@ class AppLocalizations {
 
   String amountToPay(String amount) =>
       _t({'en': 'Amount to be paid\n$amount', 'ru': 'К оплате\n$amount'});
+
+  String get choosePaymentOption => _t(const {
+    'en': 'Choose how to pay',
+    'ru': 'Выберите способ оплаты',
+  });
+
+  String get applePayHint => _t(const {
+    'en': 'Tap Apple Pay on the next page',
+    'ru': 'Нажмите Apple Pay на следующей странице',
+  });
+
+  String get cardPayment => _t(const {
+    'en': 'Card payment',
+    'ru': 'Оплата картой',
+  });
+
+  String get cardPaymentHint => _t(const {
+    'en': 'Enter your card on the secure Paysera page',
+    'ru': 'Введите данные карты на защищённой странице Paysera',
+  });
 
   String get paymentComingSoon => _t(const {
     'en': 'Card payments will be available soon.',

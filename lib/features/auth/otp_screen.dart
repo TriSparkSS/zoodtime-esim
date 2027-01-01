@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
-import '../../data/email_otp_service.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -107,34 +106,27 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     _otpFocus.unfocus();
     setState(() => _loading = true);
     try {
-      await EmailOtpService.verify(_code);
       final email = widget.email.trim();
       final name = email.split('@').first;
-      if (widget.referralCode.trim().length >= 4) {
-        recordReferralSignup(ref, widget.referralCode, name);
-      }
-      await ref
+      final isNewUser = await ref
           .read(authStateProvider.notifier)
           .loginWithEmailOtp(
             email: email,
+            code: _code,
             name: name,
             referralCode: widget.referralCode,
           );
       if (!mounted) return;
+      if (isNewUser) recordReferralSignup(ref, widget.referralCode, name);
       if (ref.read(authStateProvider).isAuthenticated) {
         context.go('/home');
       }
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      final message = e.message == 'Invalid verification code.'
-          ? l10n.invalidOtp
-          : e.message == 'This code has expired. Request a new one.'
-          ? l10n.otpExpired
-          : e.displayMessage;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(SnackBar(content: Text(e.displayMessage)));
       _otpFocus.requestFocus();
     } catch (e) {
       if (!mounted) return;
@@ -153,7 +145,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final l10n = AppLocalizations.of(context);
     setState(() => _resending = true);
     try {
-      await EmailOtpService.resend(widget.email);
+      await ref.read(authStateProvider.notifier).sendEmailOtp(widget.email);
       if (!mounted) return;
       _otpController.clear();
       _otpFocus.requestFocus();

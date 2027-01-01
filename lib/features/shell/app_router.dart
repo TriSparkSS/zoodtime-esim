@@ -22,9 +22,11 @@ import '../phone/number_picker_screen.dart';
 import '../phone/phone_screen.dart';
 import '../phone/sms_thread_screen.dart';
 import '../profile/account_info_screen.dart';
+import '../profile/instructions_screen.dart';
 import '../profile/invite_friends_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/supported_devices_screen.dart';
+import '../profile/top_up_payment_screen.dart';
 import '../profile/wallet_history_screen.dart';
 import '../profile/wallet_screen.dart';
 import '../support/support_screen.dart';
@@ -165,6 +167,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) =>
                     const InviteFriendsScreen(),
               ),
+              GoRoute(
+                parentNavigatorKey: _rootKey,
+                path: 'pay',
+                builder: (context, state) => TopUpPaymentScreen(
+                  amount: double.tryParse(
+                        state.uri.queryParameters['amount'] ?? '',
+                      ) ??
+                      0,
+                ),
+              ),
             ],
           ),
           GoRoute(
@@ -172,6 +184,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'devices',
             builder: (context, state) =>
                 const SupportedDevicesScreen(),
+          ),
+          GoRoute(
+            parentNavigatorKey: _rootKey,
+            path: 'instructions',
+            builder: (context, state) => const InstructionsScreen(),
           ),
           GoRoute(
             parentNavigatorKey: _rootKey,

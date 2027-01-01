@@ -5,8 +5,10 @@ import 'package:http/http.dart' as http;
 import '../../data/api_mappers.dart';
 import '../../data/session_store.dart';
 import '../../models/country.dart';
+import '../../models/instruction.dart';
 import '../../models/owned_esim.dart';
 import '../../models/user_profile.dart';
+import '../payments/top_up.dart';
 import 'api_config.dart';
 import 'api_exception.dart';
 
@@ -15,11 +17,13 @@ class AuthPayload {
     required this.token,
     required this.user,
     this.bonusMb = 0,
+    this.isNewUser = false,
   });
 
   final String token;
   final UserProfile user;
   final int bonusMb;
+  final bool isNewUser;
 }
 
 class WalletSnapshot {
@@ -78,6 +82,36 @@ class ApiClient {
       body: {
         'email': email,
         'password': password,
+      },
+    );
+    return _authFrom(data);
+  }
+
+  /// Asks the server to email a login code.
+  Future<void> sendEmailOtp(String email) async {
+    await _send(
+      'POST',
+      '/api/user/auth/email/send-otp',
+      body: {'email': email},
+    );
+  }
+
+  /// Checks the emailed code and signs the user in.
+  Future<AuthPayload> verifyEmailOtp({
+    required String email,
+    required String code,
+    required String name,
+    String referralCode = '',
+  }) async {
+    final data = await _send(
+      'POST',
+      '/api/user/auth/email/verify-otp',
+      body: {
+        'email': email,
+        'code': code,
+        'name': name,
+        'referral_code': referralCode,
+        'device_id': await session.deviceId(),
       },
     );
     return _authFrom(data);
@@ -174,6 +208,25 @@ class ApiClient {
     );
   }
 
+  /// Starts a wallet top-up. Nothing is added to the wallet until the server
+  /// has the payment confirmed by Paysera.
+  Future<TopUp> createTopUp(double amount) async {
+    final data = await _send(
+      'POST',
+      '/api/user/wallet/top-ups',
+      body: {
+        'amount': amount.toStringAsFixed(2),
+        'language': langCode(),
+      },
+    );
+    return TopUp.fromApi(Map<String, dynamic>.from(data as Map));
+  }
+
+  Future<TopUp> topUp(String id) async {
+    final data = await _send('GET', '/api/user/wallet/top-ups/$id');
+    return TopUp.fromApi(Map<String, dynamic>.from(data as Map));
+  }
+
   Future<void> logout() async {
     try {
       await _send('POST', '/api/user/logout');
@@ -252,6 +305,16 @@ class ApiClient {
     return promoFromApi(Map<String, dynamic>.from(data as Map? ?? {}));
   }
 
+  Future<List<Instruction>> instructions() async {
+    final data = await _send('GET', '/api/user/instructions');
+    final raw = data is Map ? data['instructions'] : data;
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        if (item is Map) Instruction.fromApi(Map<String, dynamic>.from(item)),
+    ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  }
+
   Future<List<AppNotification>> notifications() async {
     final data = await _send('GET', '/api/user/notifications');
     return notificationsFromApi(data);
@@ -276,6 +339,7 @@ class ApiClient {
       token: map['token'] as String? ?? '',
       user: userFromApi(userJson),
       bonusMb: bonus,
+      isNewUser: map['is_new_user'] == true,
     );
   }
 

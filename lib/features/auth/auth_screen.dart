@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
-import '../../data/email_otp_service.dart';
 import '../../data/firebase_auth_support.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
@@ -73,7 +72,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     }
     setState(() => _busy = true);
     try {
-      await EmailOtpService.send(email);
+      await ref.read(authStateProvider.notifier).sendEmailOtp(email);
       if (!mounted) return;
       await context.push(
         '/auth/otp',

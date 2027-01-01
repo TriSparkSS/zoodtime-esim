@@ -170,13 +170,12 @@ class ProfileScreen extends ConsumerWidget {
               _Group(
                 isDark: isDark,
                 children: [
-                  if (AppLinks.videoGuides.isNotEmpty)
-                    _ProfileRow(
-                      icon: Icons.play_circle_outline_rounded,
-                      colors: _gold,
-                      title: l10n.videoGuides,
-                      onTap: () => openAppLink(AppLinks.videoGuides),
-                    ),
+                  _ProfileRow(
+                    icon: Icons.play_circle_outline_rounded,
+                    colors: _gold,
+                    title: l10n.instructions,
+                    onTap: () => context.push('/profile/instructions'),
+                  ),
                   _ProfileRow(
                     icon: Icons.headset_mic_outlined,
                     colors: _gold,
