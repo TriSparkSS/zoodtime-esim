@@ -479,6 +479,7 @@ class AppLocalizations {
     'ar': 'أنشئ حسابك',
   });
 
+
   String get welcomeToApp => _t(const {
     'en': 'Welcome to ZoodTime',
     'ru': 'Добро пожаловать в ZoodTime',
