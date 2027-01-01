@@ -50,22 +50,23 @@ List<DataPlan> filterPlansForBrowse({
           plan,
     ];
     // Some countries are only covered by multi-country packages.
-    return local.isEmpty ? plans : _withoutPoorValue(local);
+    return _withoutPoorValue(local.isEmpty ? plans : local);
   }
 
   final region = regionId == null
       ? null
       : regionalDestinations.where((item) => item.id == regionId).firstOrNull;
 
-  return [
+  return _withoutPoorValue([
     for (final plan in plans)
       if (_matchesBrowseScope(plan, scope, region)) plan,
-  ];
+  ]);
 }
 
 /// Drops plans that are beaten by a longer plan with the same data at the same
 /// or a lower price, e.g. 3 GB / 1 day at $4.73 next to 3 GB / 15 days at
-/// $4.01. Only valid for plans with the same coverage.
+/// $4.01. Regional and global plans are compared even when their country lists
+/// differ, because the plan page doesn't show that difference to the buyer.
 List<DataPlan> _withoutPoorValue(List<DataPlan> plans) {
   bool isBeaten(DataPlan plan) => plans.any(
         (other) =>
@@ -79,6 +80,14 @@ List<DataPlan> _withoutPoorValue(List<DataPlan> plans) {
     for (final plan in plans)
       if (!isBeaten(plan)) plan,
   ];
+}
+
+/// The region page this regional plan is sold on, or null if it fits none.
+RegionDestination? regionForPlan(DataPlan plan) {
+  if (plan.locationCodes.isEmpty) return null;
+  return regionalDestinations
+      .where((region) => _matchesBrowseScope(plan, PlanScope.regional, region))
+      .firstOrNull;
 }
 
 bool _matchesBrowseScope(

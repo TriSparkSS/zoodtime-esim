@@ -92,7 +92,7 @@ class _TopUpPaymentScreenState extends ConsumerState<TopUpPaymentScreen>
       final unavailable = const [404, 405, 503].contains(e.statusCode);
       setState(() {
         _starting = false;
-        _error = unavailable ? l10n.paymentComingSoon : e.displayMessage;
+        _error = unavailable ? l10n.paymentComingSoon : e.messageFor(l10n);
       });
       return;
     } catch (_) {

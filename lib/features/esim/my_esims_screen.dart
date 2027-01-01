@@ -45,12 +45,12 @@ class _MyEsimsScreenState extends ConsumerState<MyEsimsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: GlassAppBar(
-        title: const Text('My eSIMs'),
+        title: Text(l10n.myEsims),
         actions: [
           IconButton(
             onPressed: () => context.go('/home'),
             icon: const Icon(Icons.add),
-            tooltip: 'Buy plan',
+            tooltip: l10n.buyPlan,
           ),
         ],
       ),
@@ -112,7 +112,7 @@ class _MyEsimsScreenState extends ConsumerState<MyEsimsScreen> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Browse plans and stay connected abroad.',
+                              l10n.browsePlansHint,
                               textAlign: TextAlign.center,
                               style: Theme.of(context)
                                   .textTheme
@@ -126,7 +126,7 @@ class _MyEsimsScreenState extends ConsumerState<MyEsimsScreen> {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 40),
                               child: PrimaryButton(
-                                label: 'Browse plans',
+                                label: l10n.browsePlans,
                                 onPressed: () => context.go('/home'),
                               ),
                             ),
@@ -200,11 +200,7 @@ class _EsimCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusLabel = switch (esim.status) {
-      EsimStatus.active => 'Active',
-      EsimStatus.expired => 'Expired',
-      EsimStatus.inactive => 'Inactive',
-    };
+    final l10n = AppLocalizations.of(context);
 
     return Hero(
       tag: 'esim-${esim.id}',
@@ -231,20 +227,23 @@ class _EsimCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          esim.countryName,
+                          l10n.placeName(esim.countryName),
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
                           ),
                         ),
                         Text(
-                          esim.planName,
+                          l10n.planName(esim.planName),
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
                     ),
                   ),
-                  PillTag.status(statusLabel),
+                  PillTag.status(
+                    esim.status,
+                    label: l10n.esimStatus(esim.status),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -264,15 +263,20 @@ class _EsimCard extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Text(
-                    '${Formatters.dataAmount(esim.dataUsedGb)} of ${Formatters.dataAmount(esim.dataTotalGb)} used',
-                    style: Theme.of(context).textTheme.bodySmall,
+                  Expanded(
+                    child: Text(
+                      l10n.dataUsedOf(
+                        Formatters.dataAmount(esim.dataUsedGb),
+                        Formatters.dataAmount(esim.dataTotalGb),
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   Text(
                     esim.daysRemaining > 0
-                        ? '${esim.daysRemaining}d left'
-                        : 'Expired',
+                        ? l10n.daysLeftShort(esim.daysRemaining)
+                        : l10n.statusExpired,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

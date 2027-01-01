@@ -11,6 +11,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../core/network/api_exception.dart';
+import '../firebase_options.dart';
+import '../l10n/app_localizations.dart';
 
 bool get isFirebaseReady => Firebase.apps.isNotEmpty;
 
@@ -64,28 +66,30 @@ bool isAuthCanceled(Object error) {
       text.contains('closed by user');
 }
 
-String firebaseAuthMessage(FirebaseAuthException error) {
+String firebaseAuthMessage(FirebaseAuthException error, AppLocalizations l10n) {
   return switch (error.code) {
-    'invalid-email' => 'Enter a valid email address.',
-    'user-disabled' => 'This account has been disabled.',
-    'user-not-found' => 'No account found for that email.',
-    'wrong-password' || 'invalid-credential' => 'Incorrect email or password.',
-    'email-already-in-use' => 'That email is already registered.',
-    'weak-password' => 'Password should be at least 6 characters.',
-    'network-request-failed' => 'Check your internet connection.',
-    'operation-not-allowed' =>
-      'This sign-in method is not enabled in Firebase.',
+    'invalid-email' => l10n.errorInvalidEmail,
+    'user-disabled' => l10n.errorUserDisabled,
+    'user-not-found' => l10n.errorUserNotFound,
+    'wrong-password' || 'invalid-credential' => l10n.errorWrongCredentials,
+    'email-already-in-use' => l10n.errorEmailInUse,
+    'weak-password' => l10n.errorWeakPassword,
+    'network-request-failed' => l10n.errorCheckInternet,
+    'operation-not-allowed' => l10n.errorSignInMethodDisabled,
     'account-exists-with-different-credential' =>
-      'An account already exists with this email. Sign in another way.',
-    _ =>
-      error.message?.isNotEmpty == true
-          ? error.message!
-          : 'Sign-in failed. Please try again.',
+      l10n.errorAccountExistsOtherMethod,
+    // Firebase's own text is English only, so it goes to the log.
+    _ => l10n.signInFailed,
   };
 }
 
 ApiException firebaseApiException(FirebaseAuthException error) {
-  return ApiException(firebaseAuthMessage(error), statusCode: 401);
+  debugPrint('FIREBASE AUTH ERROR: ${error.code} ${error.message}');
+  return ApiException(
+    error.message ?? error.code,
+    statusCode: 401,
+    localized: (l10n) => firebaseAuthMessage(error, l10n),
+  );
 }
 
 String? firebaseUserEmail(User user) {
@@ -155,10 +159,20 @@ Future<UserCredential> firebaseEmailRegister({
 
 Future<UserCredential?> firebaseGoogleLogin() async {
   try {
-    final provider = GoogleAuthProvider()
-      ..addScope('email')
-      ..addScope('profile');
-    final credential = await FirebaseAuth.instance.signInWithProvider(provider);
+    final UserCredential? credential;
+    if (_useNativeGoogleLogin) {
+      credential = await _nativeGoogleLogin();
+    } else {
+      final provider = GoogleAuthProvider()
+        ..addScope('email')
+        ..addScope('profile')
+        ..setCustomParameters({'prompt': 'select_account'});
+      credential = await FirebaseAuth.instance.signInWithProvider(provider);
+    }
+    if (credential == null) {
+      debugPrint('GOOGLE LOGIN CANCELED');
+      return null;
+    }
     printSocialLoginDetails(provider: 'GOOGLE', credential: credential);
     return credential;
   } catch (error) {
@@ -168,8 +182,64 @@ Future<UserCredential?> firebaseGoogleLogin() async {
     }
     debugPrint('GOOGLE LOGIN ERROR: $error');
     if (error is FirebaseAuthException) throw firebaseApiException(error);
-    throw ApiException(error.toString());
+    if (error is ApiException) rethrow;
+    if (_isGoogleSetupError(error)) {
+      throw ApiException(
+        'Google sign-in is not set up for this build. Add its SHA-1 in Firebase.',
+        localized: (l10n) => l10n.errorGoogleNotSetUp,
+      );
+    }
+    throw ApiException(
+      error.toString(),
+      localized: (l10n) => l10n.signInFailed,
+    );
   }
+}
+
+/// iOS needs its own OAuth client ID, plus the matching URL scheme in
+/// Info.plist. Until both are set it falls back to the Firebase web flow.
+bool get _useNativeGoogleLogin =>
+    defaultTargetPlatform == TargetPlatform.android ||
+    (defaultTargetPlatform == TargetPlatform.iOS &&
+        DefaultFirebaseOptions.ios.iosClientId != null);
+
+/// Google Play services reports status 10 (DEVELOPER_ERROR) when the package
+/// name and signing SHA-1 are not registered with the project.
+bool _isGoogleSetupError(Object error) =>
+    error is PlatformException &&
+    error.code == 'sign_in_failed' &&
+    RegExp(r'ApiException: 10\b').hasMatch(error.message ?? '');
+
+/// Shows the accounts already on the device: the system picker on Android, and
+/// the accounts signed in to Safari on iOS. The Firebase web flow sees neither.
+/// Android needs the app's signing SHA-1 registered in Firebase.
+Future<UserCredential?> _nativeGoogleLogin() async {
+  final googleSignIn = GoogleSignIn(
+    scopes: const ['email', 'profile'],
+    clientId: defaultTargetPlatform == TargetPlatform.iOS
+        ? DefaultFirebaseOptions.ios.iosClientId
+        : null,
+    serverClientId: DefaultFirebaseOptions.googleWebClientId,
+  );
+  // Forget the last account, otherwise signIn() reuses it without asking.
+  try {
+    await googleSignIn.signOut();
+  } catch (_) {}
+  final account = await googleSignIn.signIn();
+  if (account == null) return null;
+  final auth = await account.authentication;
+  if (auth.idToken == null) {
+    throw ApiException(
+      'Google sign-in did not return a token.',
+      localized: (l10n) => l10n.signInFailed,
+    );
+  }
+  return FirebaseAuth.instance.signInWithCredential(
+    GoogleAuthProvider.credential(
+      idToken: auth.idToken,
+      accessToken: auth.accessToken,
+    ),
+  );
 }
 
 Future<UserCredential?> firebaseAppleLogin() async {
@@ -192,7 +262,10 @@ Future<UserCredential?> firebaseAppleLogin() async {
     debugPrint('=======================================');
     final idToken = apple.identityToken;
     if (idToken == null || idToken.isEmpty) {
-      throw const ApiException('Apple sign-in did not return a token.');
+      throw ApiException(
+      'Apple sign-in did not return a token.',
+      localized: (l10n) => l10n.signInFailed,
+    );
     }
     final credential = await FirebaseAuth.instance.signInWithCredential(
       OAuthProvider(
@@ -227,7 +300,10 @@ Future<UserCredential?> firebaseAppleLogin() async {
     debugPrint('APPLE LOGIN ERROR: $error');
     if (error is FirebaseAuthException) throw firebaseApiException(error);
     if (error is ApiException) rethrow;
-    throw ApiException(error.toString());
+    throw ApiException(
+      error.toString(),
+      localized: (l10n) => l10n.signInFailed,
+    );
   }
 }
 
@@ -245,11 +321,15 @@ Future<UserCredential?> firebaseFacebookLogin() async {
         result.message?.isNotEmpty == true
             ? result.message!
             : 'Facebook sign-in failed.',
+        localized: (l10n) => l10n.signInFailed,
       );
     }
     final token = result.accessToken!.tokenString;
     if (token.isEmpty) {
-      throw const ApiException('Facebook sign-in did not return a token.');
+      throw ApiException(
+      'Facebook sign-in did not return a token.',
+      localized: (l10n) => l10n.signInFailed,
+    );
     }
     final credential = await FirebaseAuth.instance.signInWithCredential(
       FacebookAuthProvider.credential(token),
@@ -264,7 +344,10 @@ Future<UserCredential?> firebaseFacebookLogin() async {
     debugPrint('FACEBOOK LOGIN ERROR: $error');
     if (error is FirebaseAuthException) throw firebaseApiException(error);
     if (error is ApiException) rethrow;
-    throw ApiException(error.toString());
+    throw ApiException(
+      error.toString(),
+      localized: (l10n) => l10n.signInFailed,
+    );
   }
 }
 

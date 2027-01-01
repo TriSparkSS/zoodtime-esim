@@ -98,7 +98,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
 
     final auth = ref.read(authStateProvider);
     if (auth.promoUsed) {
-      _toast('You have already used a promo code.');
+      _toast(l10n.promoAlreadyUsed);
       return;
     }
 
@@ -108,7 +108,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
             email: auth.user.email,
           );
       if (!result.valid) {
-        _toast(result.reason ?? 'Invalid promo code');
+        _toast(result.reason ?? l10n.promoInvalid);
         return;
       }
       await ref.read(authStateProvider.notifier).markPromoUsed(
@@ -119,11 +119,11 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
           selection.copyWith(promoCode: code);
       _toast(
         result.bonusMb > 0
-            ? 'Promo applied · ${result.bonusMb} MB bonus'
-            : l10n.applyPromoCode,
+            ? l10n.promoAppliedBonus(result.bonusMb)
+            : l10n.promoApplied,
       );
     } on ApiException catch (e) {
-      _toast(e.displayMessage);
+      _toast(e.messageFor(l10n));
     }
   }
 
@@ -138,6 +138,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
     final selection = ref.read(checkoutSelectionProvider);
     if (selection == null) return;
 
+    final l10n = AppLocalizations.of(context);
     final router = GoRouter.of(context);
     final price = selection.total;
     final wallet = ref.read(userProvider).cashbackBalance;
@@ -197,11 +198,11 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _paying = false);
-      _toast(e.displayMessage);
+      _toast(e.messageFor(l10n));
     } catch (_) {
       if (!mounted) return;
       setState(() => _paying = false);
-      _toast('Payment failed. Please try again.');
+      _toast(l10n.paymentFailed);
     }
   }
 
@@ -256,7 +257,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 8),
             child: Row(
               children: [
                 Expanded(
@@ -297,14 +298,16 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              selection.country.name,
+                              selection.country.displayName(
+                                l10n.countryName(selection.country.id),
+                              ),
                               style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
                               ),
                             ),
                             Text(
-                              '${Formatters.dataAmount(selection.plan.dataGb)} · ${Formatters.days(selection.plan.validityDays)}',
+                              '${Formatters.dataAmount(selection.plan.dataGb)} · ${l10n.days(selection.plan.validityDays)}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Theme.of(context).hintColor,
@@ -473,6 +476,7 @@ class _CheckoutSheetState extends ConsumerState<CheckoutSheet> {
                         const SizedBox(height: 8),
                         Text(
                           '-${Formatters.money(bonusUsed)}',
+                          textDirection: TextDirection.ltr,
                           style: const TextStyle(
                             color: AppColors.success,
                             fontWeight: FontWeight.w800,

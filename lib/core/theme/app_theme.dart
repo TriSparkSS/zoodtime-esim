@@ -38,6 +38,10 @@ abstract final class AppTheme {
     return _applyTypography(base, AppColors.darkText, AppColors.darkMuted);
   }
 
+  /// Plus Jakarta Sans has no Cyrillic, and Android's own pick for it misplaces
+  /// the accents of the Tajik letters ӣ and ӯ.
+  static const _fontFallback = ['sans-serif', 'Roboto'];
+
   static ThemeData _applyTypography(
     ThemeData base,
     Color textColor,
@@ -47,6 +51,7 @@ abstract final class AppTheme {
         GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
       bodyColor: textColor,
       displayColor: textColor,
+      fontFamilyFallback: _fontFallback,
     );
 
     return base.copyWith(
@@ -83,7 +88,7 @@ abstract final class AppTheme {
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: textColor,
-        ),
+        ).copyWith(fontFamilyFallback: _fontFallback),
       ),
       cardTheme: CardThemeData(
         color: Colors.transparent,
@@ -133,6 +138,24 @@ abstract final class AppTheme {
     );
   }
 
+  /// Loads the real bold cut of the font. Setting only `fontWeight` on inherited
+  /// text thickens the regular cut instead, which looks lighter.
+  static TextStyle boldStyle({
+    required double fontSize,
+    required Color color,
+    FontWeight weight = FontWeight.w800,
+    double? height,
+    double? letterSpacing,
+  }) {
+    return GoogleFonts.plusJakartaSans(
+      fontSize: fontSize,
+      fontWeight: weight,
+      color: color,
+      height: height,
+      letterSpacing: letterSpacing,
+    ).copyWith(fontFamilyFallback: _fontFallback);
+  }
+
   /// Distinct style used for monetary amounts across the app.
   static TextStyle priceStyle(
     BuildContext context, {
@@ -145,6 +168,6 @@ abstract final class AppTheme {
       fontWeight: weight,
       color: color ?? Theme.of(context).colorScheme.onSurface,
       letterSpacing: -0.3,
-    );
+    ).copyWith(fontFamilyFallback: _fontFallback);
   }
 }

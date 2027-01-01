@@ -1,19 +1,9 @@
 import 'package:flutter/material.dart';
 
-enum ContinentId {
-  europe,
-  northAmerica,
-  middleEast,
-  asia,
-  southAmerica,
-  africa,
-}
-
 class RegionDestination {
   const RegionDestination({
     required this.id,
     required this.name,
-    required this.continent,
     required this.colors,
     required this.countryCodes,
     required this.openCountryId,
@@ -21,10 +11,13 @@ class RegionDestination {
 
   final String id;
   final String name;
-  final ContinentId continent;
   final List<Color> colors;
   final List<String> countryCodes;
   final String openCountryId;
+
+  /// Map picture, for example `region_north_america.png`.
+  String get imageAsset =>
+      'assets/images/region_${id.replaceAll('-', '_')}.png';
 
   int get countryCount => countryCodes.length;
 }
@@ -33,7 +26,6 @@ const regionalDestinations = <RegionDestination>[
   RegionDestination(
     id: 'europe',
     name: 'Europe',
-    continent: ContinentId.europe,
     colors: [Color(0xFFE8D7F8), Color(0xFFD6C6F0), Color(0xFFF3E9FF)],
     openCountryId: 'de',
     countryCodes: [
@@ -46,7 +38,6 @@ const regionalDestinations = <RegionDestination>[
   RegionDestination(
     id: 'north-america',
     name: 'North America',
-    continent: ContinentId.northAmerica,
     colors: [Color(0xFFD8ECFA), Color(0xFFC5DFF6), Color(0xFFEAF5FF)],
     openCountryId: 'us',
     countryCodes: ['us', 'ca', 'mx'],
@@ -54,7 +45,6 @@ const regionalDestinations = <RegionDestination>[
   RegionDestination(
     id: 'middle-east',
     name: 'Middle East',
-    continent: ContinentId.middleEast,
     colors: [Color(0xFFF8E3C8), Color(0xFFF3D3B0), Color(0xFFFFF1DE)],
     openCountryId: 'ae',
     countryCodes: [
@@ -64,7 +54,6 @@ const regionalDestinations = <RegionDestination>[
   RegionDestination(
     id: 'asia',
     name: 'Asia',
-    continent: ContinentId.asia,
     colors: [Color(0xFFD9EEF8), Color(0xFFC7E4F4), Color(0xFFEEF8FF)],
     openCountryId: 'in',
     countryCodes: [
@@ -75,7 +64,6 @@ const regionalDestinations = <RegionDestination>[
   RegionDestination(
     id: 'south-america',
     name: 'South America',
-    continent: ContinentId.southAmerica,
     colors: [Color(0xFFF8E6C8), Color(0xFFF3D7A8), Color(0xFFFFF4DF)],
     openCountryId: 'br',
     countryCodes: [
@@ -85,7 +73,6 @@ const regionalDestinations = <RegionDestination>[
   RegionDestination(
     id: 'africa',
     name: 'Africa',
-    continent: ContinentId.africa,
     colors: [Color(0xFFF7E4B8), Color(0xFFF0D48A), Color(0xFFFFF3D4)],
     openCountryId: 'za',
     countryCodes: [

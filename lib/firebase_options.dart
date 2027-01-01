@@ -4,6 +4,11 @@ import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
 class DefaultFirebaseOptions {
+  /// OAuth web client of the Firebase project. Google issues the ID token for
+  /// this client, which is what Firebase Auth checks.
+  static const String googleWebClientId =
+      '609599612957-nuki5187d3ug7oh1tim26gjspggl2v6h.apps.googleusercontent.com';
+
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       throw UnsupportedError('Firebase web is not configured.');

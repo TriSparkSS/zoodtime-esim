@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
@@ -25,6 +26,7 @@ class BalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final remaining = (totalGb - usedGb).clamp(0, totalGb);
     final ratio = totalGb == 0 ? 0.0 : (usedGb / totalGb).clamp(0.0, 1.0);
 
@@ -85,7 +87,7 @@ class BalanceCard extends StatelessWidget {
             ),
           ),
           Text(
-            'remaining of ${Formatters.dataAmount(totalGb)}',
+            l10n.dataRemainingOf(Formatters.dataAmount(totalGb)),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.7),
               fontSize: 13,
@@ -112,7 +114,7 @@ class BalanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${Formatters.dataAmount(usedGb)} used',
+            l10n.dataUsed(Formatters.dataAmount(usedGb)),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.7),
               fontSize: 12,

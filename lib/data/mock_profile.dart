@@ -66,27 +66,17 @@ final mockOwnedEsims = <OwnedEsim>[
   ),
 ];
 
-final mockUsageHistory = <UsagePoint>[
-  const UsagePoint(label: 'Mon', gb: 0.2),
-  const UsagePoint(label: 'Tue', gb: 0.45),
-  const UsagePoint(label: 'Wed', gb: 0.15),
-  const UsagePoint(label: 'Thu', gb: 0.6),
-  const UsagePoint(label: 'Fri', gb: 0.35),
-  const UsagePoint(label: 'Sat', gb: 0.8),
-  const UsagePoint(label: 'Sun', gb: 0.25),
-];
-
 final mockWalletTransactions = <WalletTransaction>[
   WalletTransaction(
     id: 'w1',
-    title: 'Cashback · Japan Explorer',
+    title: 'Cashback · Japan',
     amount: 0.55,
     timestamp: DateTime.now().subtract(const Duration(days: 2)),
     isCredit: true,
   ),
   WalletTransaction(
     id: 'w2',
-    title: 'Applied to Europe plan',
+    title: 'Applied to order · Europe',
     amount: 3.00,
     timestamp: DateTime.now().subtract(const Duration(days: 5)),
     isCredit: false,
@@ -100,7 +90,7 @@ final mockWalletTransactions = <WalletTransaction>[
   ),
   WalletTransaction(
     id: 'w4',
-    title: 'Cashback · Thailand Starter',
+    title: 'Cashback · Thailand',
     amount: 0.29,
     timestamp: DateTime.now().subtract(const Duration(days: 20)),
     isCredit: true,
@@ -123,60 +113,23 @@ const mockPaymentMethods = <PaymentMethod>[
   ),
 ];
 
-const mockFaqs = <FaqItem>[
-  FaqItem(
-    question: 'Which devices support eSIM?',
-    answer:
-        'Most iPhones from XS onward, Google Pixel 3+, Samsung Galaxy S20+, '
-        'and many recent flagships. Dial *#06#: if you see an EID, your phone has eSIM. '
-        'The in-app check finds eSIM hardware but cannot detect a carrier '
-        'lock, may be wrong for iPhones from mainland China, and does not '
-        'guarantee that a specific eSIM can be installed.',
-  ),
-  FaqItem(
-    question: 'How does eSIM installation work?',
-    answer:
-        'After purchase, scan the QR code in Settings → Cellular → Add eSIM, '
-        'or enter the SM-DP+ address and activation code manually.',
-  ),
-  FaqItem(
-    question: 'When does my plan start?',
-    answer:
-        'Validity typically begins when the eSIM first connects to a supported '
-        'network in the destination country — not at purchase time.',
-  ),
-  FaqItem(
-    question: 'What is your refund policy?',
-    answer:
-        'Unused eSIMs that have never been installed can be refunded within '
-        '30 days. Partially used or activated plans are non-refundable.',
-  ),
-  FaqItem(
-    question: 'Can I top up an existing eSIM?',
-    answer:
-        'Yes. Open My eSIMs, select the plan, and tap Top Up to add more data '
-        'without installing a new profile.',
-  ),
-];
-
+/// The texts are keys, see `AppLocalizations.supportMessage`.
 final mockSupportMessages = <SupportMessage>[
   SupportMessage(
     id: 's1',
-    body: 'Hi Alex! How can we help you today?',
+    body: 'supportDemoGreeting',
     isMine: false,
     timestamp: DateTime.now().subtract(const Duration(minutes: 5)),
   ),
   SupportMessage(
     id: 's2',
-    body: 'I need help installing my Japan eSIM on iPhone.',
+    body: 'supportDemoQuestion',
     isMine: true,
     timestamp: DateTime.now().subtract(const Duration(minutes: 4)),
   ),
   SupportMessage(
     id: 's3',
-    body:
-        'Sure — go to Settings → Cellular → Add eSIM, then scan the QR from '
-        'the Install screen. Want me to walk you through it step by step?',
+    body: 'supportDemoAnswer',
     isMine: false,
     timestamp: DateTime.now().subtract(const Duration(minutes: 3)),
   ),

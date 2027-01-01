@@ -66,7 +66,7 @@ class _AccountInfoScreenState extends ConsumerState<AccountInfoScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.displayMessage)),
+        SnackBar(content: Text(e.messageFor(l10n))),
       );
     } finally {
       if (mounted) setState(() => _updating = false);
@@ -98,7 +98,7 @@ class _AccountInfoScreenState extends ConsumerState<AccountInfoScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.displayMessage)),
+        SnackBar(content: Text(e.messageFor(l10n))),
       );
     } finally {
       if (mounted) setState(() => _changing = false);
@@ -116,7 +116,7 @@ class _AccountInfoScreenState extends ConsumerState<AccountInfoScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -140,7 +140,7 @@ class _AccountInfoScreenState extends ConsumerState<AccountInfoScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.displayMessage)),
+        SnackBar(content: Text(e.messageFor(l10n))),
       );
     } finally {
       if (mounted) setState(() => _deleting = false);

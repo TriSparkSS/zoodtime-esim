@@ -47,7 +47,7 @@ class PackageDetailScreen extends ConsumerWidget {
       return Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(),
-        body: const Center(child: Text('Package not found')),
+        body: Center(child: Text(l10n.packageNotFound)),
       );
     }
 
@@ -87,29 +87,29 @@ class PackageDetailScreen extends ConsumerWidget {
                       intensity: GlassIntensity.medium,
                       child: Column(
                         children: [
-                          _InfoRow(label: 'Package', value: plan.name),
-                          _InfoRow(label: 'Package code', value: plan.id),
+                          _InfoRow(label: l10n.package, value: l10n.planName(plan.name)),
+                          _InfoRow(label: l10n.packageCode, value: plan.id),
                           _InfoRow(
-                            label: 'Data',
+                            label: l10n.dataOnly,
                             value: Formatters.dataAmount(plan.dataGb),
                           ),
                           _InfoRow(
-                            label: 'Validity',
-                            value: Formatters.days(plan.validityDays),
+                            label: l10n.validity,
+                            value: l10n.days(plan.validityDays),
                           ),
                           _InfoRow(
-                            label: 'Price',
+                            label: l10n.price,
                             value: Formatters.money(plan.price),
                           ),
-                          _InfoRow(label: 'Currency', value: plan.currency),
+                          _InfoRow(label: l10n.currency, value: plan.currency),
                           if (plan.discountPercentage > 0)
                             _InfoRow(
-                              label: 'Discount',
+                              label: l10n.discount,
                               value:
                                   '${plan.discountPercentage.toStringAsFixed(0)}%  (-${Formatters.money(plan.discountAmount)})',
                             ),
                           _InfoRow(
-                            label: 'Countries',
+                            label: l10n.countries,
                             value: '${covered.length}',
                           ),
                         ],
@@ -121,7 +121,7 @@ class PackageDetailScreen extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
                     child: Text(
-                      'Available in ${covered.length} countries',
+                      l10n.availableInCountries(covered.length),
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 18,
@@ -247,7 +247,7 @@ class _Header extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    plan.name,
+                    AppLocalizations.of(context).planName(plan.name),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
@@ -257,7 +257,7 @@ class _Header extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${Formatters.dataAmount(plan.dataGb)}  ·  ${Formatters.days(plan.validityDays)}',
+                    '${Formatters.dataAmount(plan.dataGb)}  ·  ${AppLocalizations.of(context).days(plan.validityDays)}',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w600,

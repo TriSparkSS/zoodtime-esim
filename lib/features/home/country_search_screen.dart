@@ -34,7 +34,8 @@ class _CountrySearchScreenState extends ConsumerState<CountrySearchScreen> {
       final localized = c.displayName(l10n.countryName(c.id)).toLowerCase();
       return localized.contains(q) ||
           c.name.toLowerCase().contains(q) ||
-          c.region.toLowerCase().contains(q);
+          c.region.toLowerCase().contains(q) ||
+          l10n.placeName(c.region).toLowerCase().contains(q);
     }).toList();
 
     return Scaffold(

@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../data/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/phone_models.dart';
 
 class PhoneScreen extends ConsumerStatefulWidget {
@@ -35,12 +36,13 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final number = ref.watch(voipNumberProvider);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Phone'),
+        title: Text(l10n.phone),
         actions: [
           if (number != null)
             IconButton(
@@ -69,10 +71,10 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen>
                   labelColor: AppColors.accent,
                   unselectedLabelColor: Theme.of(context).hintColor,
                   indicatorColor: AppColors.accent,
-                  tabs: const [
-                    Tab(text: 'Calls'),
-                    Tab(text: 'Messages'),
-                    Tab(text: 'Contacts'),
+                  tabs: [
+                    Tab(text: l10n.phoneCalls),
+                    Tab(text: l10n.phoneMessages),
+                    Tab(text: l10n.phoneContacts),
                   ],
                 ),
                 Expanded(
@@ -98,6 +100,7 @@ class _NoNumberPromo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -114,9 +117,10 @@ class _NoNumberPromo extends StatelessWidget {
               children: [
                 const Icon(Icons.phone_iphone, color: Colors.white, size: 56),
                 const SizedBox(height: 16),
-                const Text(
-                  'Get your eSIMo number',
-                  style: TextStyle(
+                Text(
+                  l10n.getYourNumber,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -124,7 +128,7 @@ class _NoNumberPromo extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'A second phone number for calls & SMS — from \$2.99/mo',
+                  l10n.secondNumberHint(l10n.perMonth(Formatters.money(2.99))),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
@@ -132,7 +136,7 @@ class _NoNumberPromo extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 PrimaryButton(
-                  label: 'Choose a number',
+                  label: l10n.chooseNumber,
                   onPressed: onGet,
                 ),
               ],
@@ -152,6 +156,7 @@ class _NumberHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -170,8 +175,8 @@ class _NumberHeader extends StatelessWidget {
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: number.number));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Copied number to clipboard'),
+                      SnackBar(
+                        content: Text(l10n.numberCopied),
                       ),
                     );
                   },
@@ -191,23 +196,24 @@ class _NumberHeader extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Text(
-                '${Formatters.money(number.callCredit)} call credit',
+              Expanded(
+                child: Text(
+                l10n.callCredit(Formatters.money(number.callCredit)),
                 style: AppTheme.priceStyle(
                   context,
                   fontSize: 16,
                   color: Colors.white,
                 ),
               ),
-              const Spacer(),
+              ),
               TextButton(
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Add funds (demo)')),
+                    SnackBar(content: Text(l10n.demoAction(l10n.addFunds))),
                   );
                 },
                 style: TextButton.styleFrom(foregroundColor: Colors.white),
-                child: const Text('Add funds'),
+                child: Text(l10n.addFunds),
               ),
             ],
           ),
@@ -258,12 +264,12 @@ class _CallsTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                Formatters.time(c.timestamp),
+                AppLocalizations.of(context).time(c.timestamp),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               if (c.duration > Duration.zero)
                 Text(
-                  Formatters.duration(c.duration),
+                  AppLocalizations.of(context).callDuration(c.duration),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
             ],
@@ -311,7 +317,7 @@ class _MessagesTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                Formatters.time(t.timestamp),
+                AppLocalizations.of(context).time(t.timestamp),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               if (t.unread > 0) ...[
@@ -360,9 +366,9 @@ class _ContactsTabState extends ConsumerState<_ContactsTab> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: TextField(
-            decoration: const InputDecoration(
-              hintText: 'Search contacts',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              hintText: AppLocalizations.of(context).searchContacts,
+              prefixIcon: const Icon(Icons.search),
               isDense: true,
             ),
             onChanged: (v) => setState(() => _query = v),

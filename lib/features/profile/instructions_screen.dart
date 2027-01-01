@@ -39,7 +39,7 @@ class InstructionsScreen extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => _Message(
               text: error is ApiException
-                  ? error.displayMessage
+                  ? error.messageFor(l10n)
                   : l10n.instructionsNotLoaded,
               onRetry: () => ref.invalidate(_instructionsProvider),
             ),

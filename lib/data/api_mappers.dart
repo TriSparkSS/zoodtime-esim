@@ -1,6 +1,7 @@
 import '../models/country.dart';
 import '../models/owned_esim.dart';
 import '../models/user_profile.dart';
+import 'country_catalog.dart';
 import 'lpa_activation.dart';
 import 'mock_countries.dart';
 import 'plan_filters.dart';
@@ -53,7 +54,7 @@ PromoBanner bannerFromApi(Map<String, dynamic> json) {
     id: json['id']?.toString() ?? '',
     titleKey: (json['title'] as String?)?.trim().isNotEmpty == true
         ? json['title'] as String
-        : 'Banner',
+        : '',
     subtitleKey: (json['subtitle'] as String?) ?? '',
     imageUrl: json['image_url'] as String? ?? '',
     linkUrl: json['link_url'] as String? ?? '',
@@ -164,10 +165,17 @@ double? parseDataAmount(String raw) {
   return (gb: gb, days: 7);
 }
 
-String countryNameFromCode(String id, String packageName) {
+String countryNameFromCode(
+  String id,
+  String packageName, {
+  bool singleCountry = false,
+}) {
   for (final country in mockCountries) {
     if (country.id == id) return country.name;
   }
+  // A multi-country package is better described by its own name.
+  final catalogName = catalogCountryNames[id];
+  if (singleCountry && catalogName != null) return catalogName;
   final cut = packageName.split(RegExp(r'\d')).first.trim();
   return cut.isEmpty ? id.toUpperCase() : cut;
 }
@@ -224,7 +232,8 @@ DataPlan _packageFromApi(Map<String, dynamic> json, String countryId) {
 OwnedEsim orderFromApi(Map<String, dynamic> json) {
   final order = Map<String, dynamic>.from(json['order'] as Map? ?? json);
   final esim = Map<String, dynamic>.from(json['esim'] as Map? ?? {});
-  final location = (order['location'] as String? ?? '').split(',').first.trim();
+  final locations = (order['location'] as String? ?? '').split(',');
+  final location = locations.first.trim();
   final countryId = location.toLowerCase();
   final name = order['package_name'] as String? ?? 'eSIM';
   final meta = parsePlanMeta(
@@ -246,7 +255,11 @@ OwnedEsim orderFromApi(Map<String, dynamic> json) {
         esim['service_id']?.toString() ??
         'order-${DateTime.now().millisecondsSinceEpoch}',
     countryId: countryId.isEmpty ? 'us' : countryId,
-    countryName: countryNameFromCode(countryId, name),
+    countryName: countryNameFromCode(
+      countryId,
+      name,
+      singleCountry: locations.length == 1,
+    ),
     flag: '',
     planName: name,
     dataTotalGb: meta.gb,
@@ -293,7 +306,7 @@ List<AppNotification> notificationsFromApi(dynamic data) {
 AppNotification _notificationFromApi(Map<String, dynamic> json) {
   final title = json['title'] as String? ??
       json['subject'] as String? ??
-      'Notification';
+      '';
   final body = json['body'] as String? ??
       json['message'] as String? ??
       json['content'] as String? ??

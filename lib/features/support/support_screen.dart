@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/utils/formatters.dart';
 import '../../core/widgets/glass.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
@@ -41,7 +40,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
       ),
       SupportMessage(
         id: 'bot-${DateTime.now().millisecondsSinceEpoch}',
-        body: 'Thanks! An agent will reply shortly.',
+        body: 'supportAutoReply',
         isMine: false,
         timestamp: DateTime.now().add(const Duration(seconds: 1)),
       ),
@@ -60,7 +59,6 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final faqs = ref.watch(faqsProvider);
     final messages = ref.watch(supportMessagesProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -135,7 +133,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    ...faqs.map((f) {
+                    ...l10n.faqs.map((f) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: _SupportCard(
@@ -240,7 +238,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      m.body,
+                                      l10n.supportMessage(m.body),
                                       style: TextStyle(
                                         color: m.isMine
                                             ? Colors.white
@@ -250,7 +248,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      Formatters.time(m.timestamp),
+                                      l10n.time(m.timestamp),
                                       style: TextStyle(
                                         fontSize: 10,
                                         color: m.isMine

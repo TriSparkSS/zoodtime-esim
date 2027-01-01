@@ -398,7 +398,10 @@ class ApiClient {
         response = await _http.get(uri, headers: headers);
       }
     } catch (_) {
-      throw const ApiException('Unable to reach the server.');
+      throw ApiException(
+        'Unable to reach the server.',
+        localized: (l10n) => l10n.errorNoConnection,
+      );
     }
 
     Map<String, dynamic> json;
@@ -411,14 +414,17 @@ class ApiClient {
       throw ApiException(
         'Unexpected server response.',
         statusCode: response.statusCode,
+        localized: (l10n) => l10n.errorUnexpectedResponse,
       );
     }
 
     if (response.statusCode >= 400 || json['success'] == false) {
+      final message = json['message'] as String? ?? '';
       throw ApiException(
-        json['message'] as String? ?? 'Request failed.',
+        message.isEmpty ? 'Request failed.' : message,
         statusCode: response.statusCode,
         errors: json['errors'],
+        localized: message.isEmpty ? (l10n) => l10n.somethingWentWrong : null,
       );
     }
 
